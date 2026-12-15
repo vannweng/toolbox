@@ -2,6 +2,7 @@
 // 用法：node site/build.mjs        （不需要安裝任何套件，Node 18 以上）
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -10,6 +11,11 @@ const out = join(root, '_site');
 const data = JSON.parse(readFileSync(join(here, 'tools.json'), 'utf8'));
 const ph = (await import('./placeholders.mjs')).default;
 const { site, tools, categories } = data;
+
+// 樣式檔內容一變，網址就跟著變，避免瀏覽器拿舊快取搭新 HTML
+const hashOf = (f) => createHash('sha256').update(readFileSync(join(here, 'assets', f))).digest('hex').slice(0, 8);
+const cssVersion = hashOf('style.css');
+const homeVersion = hashOf('home.css');
 
 // ---------- 檢查資料，寫錯就直接報錯 ----------
 const ids = new Set();
@@ -40,14 +46,14 @@ const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">`;
 
-const layout = ({ title, active, body, script = '' }) => `<!DOCTYPE html>
+const layout = ({ title, active, body, script = '', extraHead = '' }) => `<!DOCTYPE html>
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 ${fonts}
-<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/style.css?v=${cssVersion}">${extraHead}
 </head>
 <body>
 <div class="bg-waves"></div>
@@ -87,7 +93,7 @@ const card = (t) => `
             <p class="desc">${esc(t.summary)}</p>
             <div class="card-actions">
               <a class="btn btn-ghost btn-sm" href="${page(t)}">查看說明</a>
-              <a class="btn btn-primary btn-sm" href="${dl(t.id + '.zip')}">${dlIcon}下載 ZIP</a>
+              <a class="btn btn-primary btn-sm" href="${dl(t.id + '.zip')}">${dlIcon}下載</a>
             </div>
             <p class="req">${esc(requires(t))} · ${esc(t.category)}</p>
           </div>
@@ -182,7 +188,7 @@ const detail = (t) => {
       <h1 style="font-size:clamp(34px,4.4vw,54px);font-weight:600;letter-spacing:-1px;line-height:1.12">${esc(t.name)}</h1>
       <p class="lead" style="margin-top:18px;color:var(--muted);font-size:17px;max-width:480px">${esc(t.description || t.summary)}</p>
       <div class="hero-cta" style="margin-top:32px">
-        <a class="btn btn-primary" href="${dl(t.id + '.zip')}">${dlIcon}下載 ZIP</a>
+        <a class="btn btn-primary" href="${dl(t.id + '.zip')}">${dlIcon}下載</a>
         <a class="btn btn-ghost" href="install.html">安裝教學 →</a>
       </div>
       <p class="hero-note">${esc(requires(t))} · 免費 · MIT 開源</p>
@@ -217,7 +223,7 @@ const detail = (t) => {
   <div class="dl-bar">
     <div><h2>準備好了嗎？</h2><p>用 ${esc(requires(t))}匯入 manifest 即可使用，約三分鐘。</p></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <a class="btn btn-primary" href="${dl(t.id + '.zip')}">${dlIcon}下載 ZIP（v${esc(t.version)}）</a>
+      <a class="btn btn-primary" href="${dl(t.id + '.zip')}">${dlIcon}下載（v${esc(t.version)}）</a>
       <a class="btn btn-ghost" href="install.html">安裝教學</a>
     </div>
   </div>
@@ -245,13 +251,15 @@ const installPage = () => {
           ${inner}
         </div>
       </div>`;
-  const shot = (cap, inner, style = '') => `<div class="shot"><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>${cap[0]}</span></div><div class="win-c menu-mock"${style}>${inner}</div></div><div class="cap">${cap[1]}（示意圖）</div></div>`;
+  const hasShot = (f) => existsSync(join(here, 'assets', 'shots', f));
+  const shot = (cap, inner, img = '') => (img && hasShot(img)
+    ? `<div class="shot real"><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>${cap[0]}</span></div><div class="win-c"><img class="shot-img" src="assets/shots/${img}" alt="${esc(cap[1])}" loading="lazy"></div></div><div class="cap">${cap[1]}</div></div>`
+    : `<div class="shot"><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>${cap[0]}</span></div><div class="win-c menu-mock">${inner}</div></div><div class="cap">${cap[1]}（示意圖）</div></div>`);
   return layout({
     title: `安裝教學 — ${site.name}`,
     active: 'install',
     body: `
 <main class="wrap">
-  <div class="blob b1" style="top:0;opacity:.35"></div>
   <div class="crumb"><a href="index.html">首頁</a> / 安裝教學</div>
   <section class="page-hero">
     <h1>三分鐘 <em>裝好</em>，開始用</h1>
@@ -277,15 +285,15 @@ ${step('s1', 1, '下載 ZIP', `<p>全部一次下載，或只拿需要的那一�
           </div>`)}
 ${step('s2', 2, '解壓縮並放到固定位置', `<p>雙擊 ZIP 解壓縮，把資料夾放在<b>不會被移動或刪除的位置</b>（例如「文件／FigmaPlugins」）。Figma 之後會一直讀取這個位置，資料夾搬走外掛就會失效。</p>
           <p>每個工具資料夾裡都有一個 <span class="kbd">${esc(first.manifest)}</span>，下一步要選的就是它。</p>
-          ${shot(['FigmaPlugins', '圖 2　每個工具資料夾內的 manifest.json'], tools.map((t) => `<div class="row">▸ ${esc(t.id)}</div>`).join('') + `<div class="row sub hl">${esc(first.manifest)}</div>`)}`)}
+          ${shot(['選取檔案', '圖 2　選工具資料夾裡的 manifest.json'], tools.map((t) => `<div class="row">▸ ${esc(t.id)}</div>`).join('') + `<div class="row sub hl">${esc(first.manifest)}</div>`, 'install-folder.png')}`)}
 ${step('s3', 3, '從 manifest 匯入外掛', `<p>在 Figma Desktop 開啟任一設計檔，依序點選：</p>
           <p><b>${m1}</b>（外掛）→ <b>${m2}</b>（開發）→ <b>${m3}</b>（從 manifest 匯入外掛）</p>
           <p>在跳出的視窗選取工具資料夾裡的 <span class="kbd">${esc(first.manifest)}</span>，按「開啟」。每個工具各匯入一次。</p>
-          ${shot(['Figma', '圖 3　Figma 的外掛選單路徑'], `<div class="row">${m1} <span>▸</span></div><div class="row sub">${m2} <span>▸</span></div><div class="row sub hl" style="margin-left:36px">${m3}</div>`)}
+          ${shot(['Figma', '圖 3　在外掛面板選「Import from manifest…」'], `<div class="row">${m1} <span>▸</span></div><div class="row sub">${m2} <span>▸</span></div><div class="row sub hl" style="margin-left:36px">${m3}</div>`, 'install-menu.png')}
           <div class="callout warn"><b>Mac 快速鍵：</b>也可以用 <span class="kbd">⌘</span> <span class="kbd">/</span> 開啟快速搜尋，輸入「Import plugin from manifest」直接執行。</div>`)}
 ${step('s4', 4, '開始使用', `<p>匯入完成後，在 <b>${m1} → ${m2}</b> 就會看到剛裝好的工具，點一下即可執行。想快速重開，用 <span class="kbd">⌥</span> <span class="kbd">⌘</span> <span class="kbd">P</span> 重跑上一個外掛。</p>
           <p>各工具怎麼用，請看對應的工具詳細頁。</p>
-          ${shot(['Figma', '圖 4　安裝後出現在 Development 選單'], `<div class="row">${m1} <span>▸</span></div><div class="row sub">${m2} <span>▸</span></div>` + names.map((n, i) => `<div class="row sub${i === 0 ? ' hl' : ''}" style="margin-left:36px">${esc(n)}</div>`).join(''))}`)}
+          ${shot(['Figma', '圖 4　安裝後出現在 Development 選單'], `<div class="row">${m1} <span>▸</span></div><div class="row sub">${m2} <span>▸</span></div>` + names.map((n, i) => `<div class="row sub${i === 0 ? ' hl' : ''}" style="margin-left:36px">${esc(n)}</div>`).join(''), 'install-installed.png')}`)}
 
       <h2 id="faq" style="font-size:26px;margin:24px 0 20px;scroll-margin-top:96px">常見問題</h2>
       <div class="faq">
@@ -311,7 +319,7 @@ ${step('s4', 4, '開始使用', `<p>匯入完成後，在 <b>${m1} → ${m2}</b>
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'assets'), join(out, 'assets'), { recursive: true });
-writeFileSync(join(out, 'index.html'), layout({ title: `${site.name}`, active: 'tools', body: indexBody, script: filterScript }));
+writeFileSync(join(out, 'index.html'), layout({ title: `${site.name}`, active: 'tools', body: indexBody, script: filterScript, extraHead: `\n<link rel="stylesheet" href="assets/home.css?v=${homeVersion}">` }));
 writeFileSync(join(out, 'install.html'), installPage());
 for (const t of tools) writeFileSync(join(out, page(t)), detail(t));
 writeFileSync(join(out, '.nojekyll'), '');

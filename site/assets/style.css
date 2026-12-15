@@ -26,9 +26,6 @@
     position:fixed;inset:0;z-index:-2;pointer-events:none;opacity:.5;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='240' viewBox='0 0 600 240'%3E%3Cg fill='none' stroke='%23D6CFB7' stroke-opacity='.05' stroke-width='1.2'%3E%3Cpath d='M0 40 C150 0 300 80 450 40 S600 0 600 40'/%3E%3Cpath d='M0 80 C150 40 300 120 450 80 S600 40 600 80'/%3E%3Cpath d='M0 120 C150 80 300 160 450 120 S600 80 600 120'/%3E%3Cpath d='M0 160 C150 120 300 200 450 160 S600 120 600 160'/%3E%3Cpath d='M0 200 C150 160 300 240 450 200 S600 160 600 200'/%3E%3C/g%3E%3C/svg%3E");
   }
-  .blob{position:absolute;border-radius:50%;filter:blur(60px);z-index:-1;pointer-events:none}
-  .blob.b1{width:420px;height:420px;right:-80px;top:40px;
-    background:radial-gradient(circle at 35% 35%,var(--mustard),var(--rust) 55%,transparent 72%);opacity:.55}
 
   /* ---------- Header ---------- */
   header{position:sticky;top:0;z-index:20;
@@ -115,7 +112,6 @@
   /* ---------- Install strip ---------- */
   .install{margin:0 0 48px;border:1px solid var(--line);border-radius:20px;padding:48px;position:relative;overflow:hidden;
     background:linear-gradient(120deg,rgba(214,207,183,.06),rgba(214,207,183,0))}
-  .install .blob{width:300px;height:300px;right:-80px;bottom:-140px;top:auto;left:auto;opacity:.5}
   .install h2{font-size:28px;font-weight:600}
   .install h2 em{font-style:normal;color:var(--mustard)}
   .install>p{color:var(--muted);margin-top:8px;max-width:520px}
@@ -226,7 +222,7 @@
 .pain-tool{font-size:14px;color:var(--mustard);white-space:nowrap;font-weight:500}
 .front-link{display:block}
 .card-actions{margin-top:auto;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.btn-sm{height:44px;padding:0 14px;font-size:14px;justify-content:center;gap:8px}
+.btn-sm{height:44px;padding:0 14px;font-size:14px;justify-content:center;gap:8px;white-space:nowrap}
 .req{margin-top:12px;font-size:12px;color:var(--muted);text-align:center}
 .sample-tag{position:absolute;left:10px;bottom:10px;z-index:2;font-size:11px;padding:2px 8px;border-radius:999px;background:rgba(18,21,16,.75);color:var(--muted);border:1px solid var(--line-2)}
 .win-c .sample-tag+span{display:contents}
@@ -242,3 +238,12 @@
 .dl-list li a:hover{text-decoration:underline}
 @media (max-width:540px){.pains a{grid-template-columns:1fr;gap:6px}.card-actions{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- 真實截圖 ---------- */
+.win-c .shot-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.big-shot .win{aspect-ratio:auto}
+.big-shot .win-c{display:flex;justify-content:center;padding:16px}
+.big-shot .win-c .shot-img{position:static;width:auto;max-width:100%;height:auto;max-height:560px;object-fit:contain;border-radius:8px}
+.shot.real .win{aspect-ratio:auto;background:#1d211a}
+.shot.real .win-c{padding:0;display:block}
+.shot.real .win-c .shot-img{position:static;width:100%;height:auto;object-fit:contain;display:block}

@@ -1,0 +1,4 @@
+/* 只有首頁載入：Hero 的光暈 */
+  .blob{position:absolute;border-radius:50%;filter:blur(60px);z-index:-1;pointer-events:none}
+  .blob.b1{width:420px;height:420px;right:-80px;top:40px;
+    background:radial-gradient(circle at 35% 35%,var(--mustard),var(--rust) 55%,transparent 72%);opacity:.55}
