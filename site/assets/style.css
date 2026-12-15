@@ -251,3 +251,18 @@ main[style*="--ac"] .dl-bar{border-color:rgba(var(--ac-rgb),.38);background:line
 main[style*="--ac"] .detail-hero h1{color:var(--ac)}
 main[style*="--ac"] .btn-primary{background:var(--ac);color:var(--ink)}
 main[style*="--ac"] .btn-primary:hover{background:var(--ac);filter:brightness(1.12)}
+
+/* 使用畫面：左文右圖，一列一個步驟 */
+.gal{list-style:none;margin-top:28px;border-top:1px solid var(--line)}
+.gal li{display:grid;grid-template-columns:280px 1fr;gap:48px;align-items:center;padding:36px 0;border-bottom:1px solid var(--line)}
+.gal h3{font-size:24px;font-weight:600;color:var(--ac)}
+.gal p{margin-top:10px;font-size:15px;line-height:1.7;color:var(--muted)}
+.gal figure{margin:0;display:flex;justify-content:center;background:rgba(var(--ac-rgb,214,207,183),.08);border:1px solid var(--line);border-radius:16px;padding:20px}
+.gal img{display:block;width:auto;max-width:100%;max-height:420px;border-radius:10px}
+@media (max-width:900px){.gal li{grid-template-columns:1fr;gap:18px;padding:28px 0}.gal figure{padding:12px}}
+
+/* 工具詳細頁：整頁強調色跟隨該工具 */
+main[style*="--ac"]{--mustard:var(--ac)}
+main[style*="--ac"] .know{border-color:rgba(var(--ac-rgb),.38);background:rgba(var(--ac-rgb),.07)}
+main[style*="--ac"] .mini:hover{border-color:rgba(var(--ac-rgb),.5)}
+main[style*="--ac"] .tag.new{background:var(--ac);border-color:var(--ac)}

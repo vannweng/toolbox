@@ -1,9 +1,5 @@
 /* 只有首頁載入：工具整屏章節 */
-.dots{margin-top:36px;display:flex;gap:10px;flex-wrap:wrap}
-.dots a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;font-size:14px}
-.dots a i{width:12px;height:12px;border-radius:50%;background:var(--c)}
-.dots a:hover{border-color:var(--c)}
-.ch{padding:80px 0;min-height:min(92vh,760px);display:flex;align-items:center;border-top:1px solid var(--line)}
+.ch{padding:72px 0;display:flex;align-items:center;border-top:1px solid var(--line)}
 .ch:nth-of-type(even){background:#171b14}
 .ch-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center;width:100%}
 .ch.flip .ch-text{order:2}
@@ -24,10 +20,20 @@
 .plate-in{position:relative}
 .plate img.shot-img{display:block;position:static;width:auto;height:auto;max-height:440px;max-width:100%;border-radius:12px;box-shadow:0 16px 32px rgba(0,0,0,.4)}
 @media (max-width:820px){
-  .ch{padding:56px 0;min-height:0}
+  .ch{padding:56px 0}
   .ch-grid{grid-template-columns:1fr;gap:32px}
   .ch.flip .ch-text{order:0}
   .plate{padding:20px}
   .plate img.shot-img{max-height:380px}
   .ch-cta .btn{flex:1}
 }
+
+/* Hero 下方：三個工具一眼看完，並可直接下載 */
+.ov-list{list-style:none;margin-top:44px;display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.ov{display:flex;flex-direction:column;gap:10px;padding:20px 20px 20px;border:1px solid rgba(var(--ac-rgb),.38);border-radius:16px;background:rgba(var(--ac-rgb),.06)}
+.ov-name{font-size:19px;font-weight:700;color:var(--ac);display:inline-flex;gap:8px;align-items:center}
+.ov-name:hover{text-decoration:underline;text-underline-offset:4px}
+.ov p{font-size:14px;line-height:1.6;color:var(--muted);flex:1}
+.ov .btn{background:var(--ac);color:var(--ink);align-self:flex-start;padding:0 22px}
+.ov .btn:hover{background:var(--ac);filter:brightness(1.1)}
+@media (max-width:820px){.ov-list{grid-template-columns:1fr}.ov .btn{align-self:stretch}}

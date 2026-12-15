@@ -111,7 +111,11 @@ const indexBody = `
         <a class="btn btn-ghost" href="install.html">如何安裝 →</a>
       </div>
       <p class="hero-note">${esc(site.heroNote)}</p>
-      <nav class="dots" aria-label="跳到工具">${tools.map((t) => `<a href="#${esc(t.id)}" style="--c:${t.accent}"><i></i>${esc(t.name)}</a>`).join('')}</nav>
+      <ul class="ov-list">${tools.map((t) => `<li class="ov" style="${accentStyle(t)}">
+        <a class="ov-name" href="#${esc(t.id)}">${esc(t.name)} <span aria-hidden="true">↓</span></a>
+        <p>${esc(t.pain)}</p>
+        <a class="btn btn-primary btn-sm" href="${dl(t.id + '.zip')}">${dlIcon}下載</a>
+      </li>`).join('')}</ul>
     </div>
   </section>
 
@@ -137,9 +141,9 @@ const indexBody = `
 const detail = (t) => {
   const others = tools.filter((o) => o.id !== t.id);
   const gallery = (t.gallery || []).length
-    ? `<section class="block"><h2>使用 <em>畫面</em></h2><div class="gallery">${t.gallery
-        .map((g) => `<figure><img src="assets/shots/${esc(g.file)}" alt="${esc(g.caption || t.name)}" loading="lazy">${g.caption ? `<figcaption>${esc(g.caption)}</figcaption>` : ''}</figure>`)
-        .join('')}</div></section>`
+    ? `<section class="block"><h2>使用 <em>畫面</em></h2><ol class="gal">${t.gallery
+        .map((g) => `<li><div class="gal-text">${g.title ? `<h3>${esc(g.title)}</h3>` : ''}${g.caption ? `<p>${esc(g.caption)}</p>` : ''}</div><figure><img src="assets/shots/${esc(g.file)}" alt="${esc(g.caption || t.name)}" loading="lazy"></figure></li>`)
+        .join('')}</ol></section>`
     : '';
   const notes = (t.notes || []).length
     ? `<aside class="know" aria-label="使用前先知道"><b>使用前先知道</b><ul>${[`需要 ${requires(t)}`, ...t.notes].map((n) => `<li>${n}</li>`).join('')}</ul></aside>`

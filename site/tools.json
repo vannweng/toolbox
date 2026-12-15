@@ -119,7 +119,23 @@
       ],
       "thumb": "bug-reporter.png",
       "demo": "bug-reporter.png",
-      "gallery": [],
+      "gallery": [
+        {
+          "file": "bug-reporter-select.png",
+          "caption": "在畫布上框選有問題的畫面，外掛會顯示已選取的範圍。",
+          "title": "選取"
+        },
+        {
+          "file": "bug-reporter-result.png",
+          "caption": "填寫描述、選擇裝置與重要程度，按「建立 Bug 單」，設計稿旁就會產生 Bug 卡。",
+          "title": "建立"
+        },
+        {
+          "file": "bug-reporter-excel.png",
+          "caption": "選取 Bug 卡即可匯出 Excel，欄位包含日期、重要程度、回報人與問題描述，也附有回到畫面的連結。",
+          "title": "匯出"
+        }
+      ],
       "changelog": [],
       "pain": "測試時發現問題，截圖、寫描述、整理進表格要來回好幾趟",
       "accent": "#B58BF2",
