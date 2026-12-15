@@ -78,7 +78,7 @@
       "id": "device-frames",
       "name": "裝置與尺寸",
       "category": "Figma Plugin",
-      "version": "1.0.0",
+      "version": "0.1.0",
       "updated": "2026-12-11",
       "summary": "選取 Frame，一鍵產生各種裝置尺寸的畫面，可選擇是否加上裝置外框。",
       "description": "選取一個或多個 Frame，依 constraints 與 Auto Layout 重新排版成各種手機、平板、筆電、桌機尺寸，並可加上簡化的向量裝置外框做示意圖。原稿修改後可一鍵同步更新。",
