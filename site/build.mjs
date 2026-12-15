@@ -30,7 +30,11 @@ const dl = (name) => `${repoUrl}/releases/latest/download/${name}`;
 const page = (t) => `tool-${t.id}.html`;
 const cats = [...new Set(tools.map((t) => t.category))];
 const latest = tools.map((t) => t.updated).sort().at(-1);
-const imgOrSvg = (file, svg, alt) => (file ? `<img class="shot-img" src="assets/shots/${esc(file)}" alt="${esc(alt)}">` : svg);
+const imgOrSvg = (file, svg, alt) => (file
+  ? `<img class="shot-img" src="assets/shots/${esc(file)}" alt="${esc(alt)}">`
+  : `<span class="sample-tag">示意圖</span><span aria-hidden="true" style="display:contents">${svg}</span>`);
+const dlIcon = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>';
+const requires = (t) => categories[t.category].requires || '';
 
 const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -53,7 +57,7 @@ ${fonts}
     <ul>
       <li><a${active === 'tools' ? ' class="active"' : ''} href="index.html#tools">工具</a></li>
       <li><a${active === 'install' ? ' class="active"' : ''} href="install.html">安裝教學</a></li>
-      <li><a href="${repoUrl}/releases" target="_blank" rel="noopener">更新紀錄</a></li>
+      <li><a href="${repoUrl}/releases" target="_blank" rel="noopener">更新紀錄<span class="ext" aria-hidden="true"> ↗</span><span class="sr-only">（另開新分頁）</span></a></li>
     </ul>
   </div>
 </header>
@@ -61,7 +65,7 @@ ${body}
 <footer>
   <div class="wrap">
     <span>© ${site.year} ${esc(site.name)}</span>
-    <span><a href="${repoUrl}" target="_blank" rel="noopener">GitHub</a> · <a href="${repoUrl}/issues" target="_blank" rel="noopener">回報問題</a> · <a href="${repoUrl}/releases" target="_blank" rel="noopener">更新紀錄</a></span>
+    <span><a href="install.html">安裝教學</a> · <a href="${repoUrl}" target="_blank" rel="noopener">GitHub</a> · <a href="${repoUrl}/issues" target="_blank" rel="noopener">回報問題</a> · <a href="${repoUrl}/releases" target="_blank" rel="noopener">更新紀錄</a></span>
   </div>
 </footer>
 ${script}
@@ -71,17 +75,21 @@ ${script}
 
 // ---------- 首頁 ----------
 const card = (t) => `
-        <article class="card" data-category="${esc(t.category)}">
-          <div class="card-head"><h3>${esc(t.name)}</h3><span class="ver">v${esc(t.version)}</span></div>
+        <article class="card" id="${esc(t.id)}" data-category="${esc(t.category)}">
+          <div class="card-head"><h3><a href="${page(t)}">${esc(t.name)}</a></h3><span class="ver">v${esc(t.version)}</span></div>
           <div class="card-body">
-            <div class="stack"><div class="front">
+            <a class="front-link" href="${page(t)}" tabindex="-1" aria-hidden="true"><div class="front">
               <div class="win">
-                <div class="win-bar"><i></i><i></i><i></i><span>${esc(t.id)}</span></div>
+                <div class="win-bar"><i></i><i></i><i></i></div>
                 <div class="win-c">${imgOrSvg(t.thumb, ph.card[t.id] || '', t.name)}</div>
               </div>
-            </div><a class="arrow" href="${page(t)}" aria-label="查看${esc(t.name)}">→</a></div>
+            </div></a>
             <p class="desc">${esc(t.summary)}</p>
-            <div class="meta"><span class="tag">${esc(t.category)}</span><a class="dl" href="${dl(t.id + '.zip')}">↓ ZIP</a></div>
+            <div class="card-actions">
+              <a class="btn btn-ghost btn-sm" href="${page(t)}">查看說明</a>
+              <a class="btn btn-primary btn-sm" href="${dl(t.id + '.zip')}">${dlIcon}下載 ZIP</a>
+            </div>
+            <p class="req">${esc(requires(t))} · ${esc(t.category)}</p>
           </div>
         </article>`;
 
@@ -96,29 +104,21 @@ const indexBody = `
 <main>
   <section class="hero">
     <div class="blob b1"></div>
-    <div class="blob b2"></div>
-    <div class="orb" style="width:34px;height:34px;left:46%;top:70px"></div>
-    <div class="orb" style="width:14px;height:14px;left:8%;top:150px;opacity:.8"></div>
     <div class="wrap">
       <h1>${site.heroTitle}</h1>
       <p class="lead">${esc(site.heroLead)}</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="${dl(site.allZipName)}">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-          下載全部（ZIP）
-        </a>
+        <a class="btn btn-primary" href="${dl(site.allZipName)}">${dlIcon}下載全部（ZIP）</a>
         <a class="btn btn-ghost" href="install.html">如何安裝 →</a>
       </div>
-      <div class="stats">
-        <div><strong>${tools.length}</strong>個工具</div>
-        <div><strong>${esc(latest.slice(0, 7))}</strong>最近更新</div>
-        <div><strong>Free</strong>免費下載</div>
-      </div>
+      <p class="hero-note">${esc(site.heroNote)}</p>
+      <ul class="pains">
+        ${tools.map((t) => `<li><a href="#${esc(t.id)}"><span class="pain-text">${esc(t.pain)}</span><span class="pain-tool">${esc(t.name)} <span aria-hidden="true">→</span></span></a></li>`).join('\n        ')}
+      </ul>
     </div>
   </section>
 
   <section class="tools" id="tools">
-    <div class="orb" style="width:22px;height:22px;right:6%;top:10px"></div>
     <div class="wrap">
       <div class="sec-head">
         <h2>我的 <em>工具</em></h2>
@@ -131,7 +131,6 @@ const indexBody = `
 
   <div class="wrap">
     <section class="install">
-      <div class="blob"></div>
       <h2>三分鐘 <em>裝好</em> 開始用</h2>
       <p>下載 ZIP 後，用 Figma Desktop 從 manifest 匯入即可。完整圖文步驟請看安裝教學頁。</p>
       <div class="steps">
@@ -163,7 +162,7 @@ const detail = (t) => {
         .join('')}</div></section>`
     : '';
   const notes = (t.notes || []).length
-    ? `<section class="block"><h2>使用 <em>注意</em></h2>${t.notes.map((n) => `<div class="callout">${n}</div>`).join('')}</section>`
+    ? `<aside class="know" aria-label="使用前先知道"><b>使用前先知道</b><ul>${[`需要 ${requires(t)}`, ...t.notes].map((n) => `<li>${n}</li>`).join('')}</ul></aside>`
     : '';
   const log = (t.changelog || []).length
     ? `<section class="block"><h2>版本 <em>紀錄</em></h2><div class="vlog">${t.changelog
@@ -175,7 +174,6 @@ const detail = (t) => {
     active: 'tools',
     body: `
 <main class="wrap" style="position:relative">
-  <div class="blob b1" style="top:20px;opacity:.4"></div>
   <div class="crumb"><a href="index.html">首頁</a> / <a href="index.html#tools">工具</a> / ${esc(t.name)}</div>
 
   <section class="detail-hero">
@@ -184,23 +182,26 @@ const detail = (t) => {
       <h1 style="font-size:clamp(34px,4.4vw,54px);font-weight:600;letter-spacing:-1px;line-height:1.12">${esc(t.name)}</h1>
       <p class="lead" style="margin-top:18px;color:var(--muted);font-size:17px;max-width:480px">${esc(t.description || t.summary)}</p>
       <div class="hero-cta" style="margin-top:32px">
-        <a class="btn btn-primary" href="${dl(t.id + '.zip')}">↓ 下載 ZIP</a>
+        <a class="btn btn-primary" href="${dl(t.id + '.zip')}">${dlIcon}下載 ZIP</a>
         <a class="btn btn-ghost" href="install.html">安裝教學 →</a>
       </div>
+      <p class="hero-note">${esc(requires(t))} · 免費 · MIT 開源</p>
     </div>
     <div class="big-shot">
       <div class="stack"><div class="front">
         <div class="win">
-          <div class="win-bar"><i></i><i></i><i></i><span>${esc(t.id)}</span></div>
+          <div class="win-bar"><i></i><i></i><i></i></div>
           <div class="win-c">${imgOrSvg(t.demo, ph.demo[t.id] || '', t.name)}</div>
         </div>
       </div></div>
     </div>
   </section>
 
+  ${notes}
+
   <section class="block" style="padding-top:0">
     <h2>主要 <em>功能</em></h2>
-    <div class="feat">${t.features.map((f, i) => `<div><i>${String(i + 1).padStart(2, '0')}</i><h4>${esc(f.title)}</h4><p>${esc(f.text)}</p></div>`).join('')}</div>
+    <div class="feat">${t.features.map((f) => `<div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p></div>`).join('')}</div>
   </section>
 
   <section class="block">
@@ -211,13 +212,12 @@ const detail = (t) => {
   </section>
 
   ${gallery}
-  ${notes}
   ${log}
 
   <div class="dl-bar">
-    <div><h3>準備好了嗎？</h3><p>下載後依照安裝教學匯入 manifest 即可使用。</p></div>
+    <div><h2>準備好了嗎？</h2><p>用 ${esc(requires(t))}匯入 manifest 即可使用，約三分鐘。</p></div>
     <div style="display:flex;gap:12px;flex-wrap:wrap">
-      <a class="btn btn-primary" href="${dl(t.id + '.zip')}">↓ 下載 ZIP（v${esc(t.version)}）</a>
+      <a class="btn btn-primary" href="${dl(t.id + '.zip')}">${dlIcon}下載 ZIP（v${esc(t.version)}）</a>
       <a class="btn btn-ghost" href="install.html">安裝教學</a>
     </div>
   </div>
@@ -241,11 +241,11 @@ const installPage = () => {
       <div class="stepx" id="${id}">
         <div class="num">${n}</div>
         <div>
-          <h3>${title}</h3>
+          <h2>${title}</h2>
           ${inner}
         </div>
       </div>`;
-  const shot = (cap, inner, style = '') => `<div class="shot"><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>${cap[0]}</span></div><div class="win-c menu-mock"${style}>${inner}</div></div><div class="cap">${cap[1]}</div></div>`;
+  const shot = (cap, inner, style = '') => `<div class="shot"><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>${cap[0]}</span></div><div class="win-c menu-mock"${style}>${inner}</div></div><div class="cap">${cap[1]}（示意圖）</div></div>`;
   return layout({
     title: `安裝教學 — ${site.name}`,
     active: 'install',
@@ -270,8 +270,11 @@ const installPage = () => {
     </nav>
     <div>
 ${step('s0', 0, '開始前', `<p>${first.intro}</p><div class="callout"><b>為什麼要用 manifest 匯入？</b>${first.why}</div>`)}
-${step('s1', 1, '下載 ZIP', `<p>回到<a href="index.html#tools" style="color:var(--mustard)">首頁</a>，按 <b>「下載全部（ZIP）」</b>一次拿到所有工具，或在個別工具卡片上按 <b>「↓ ZIP」</b>只下載需要的那一個。</p>
-          <div class="shot"><div class="win"><div class="win-bar"><i></i><i></i><i></i><span>下載</span></div><div class="win-c" style="display:grid;place-items:center"><div class="btn btn-primary" style="height:40px;font-size:13px">↓ 下載全部（ZIP）</div></div></div><div class="cap">圖 1　首頁的下載按鈕</div></div>`)}
+${step('s1', 1, '下載 ZIP', `<p>全部一次下載，或只拿需要的那一個。<b>${esc(requires(tools[0]))}</b>才能匯入，下載前請先確認已安裝。</p>
+          <div class="dl-list">
+            <a class="btn btn-primary" href="${dl(site.allZipName)}">${dlIcon}下載全部（ZIP）</a>
+            <ul>${tools.map((t) => `<li><span>${esc(t.name)}</span><a href="${dl(t.id + '.zip')}">${dlIcon}${esc(t.id)}.zip</a></li>`).join('')}</ul>
+          </div>`)}
 ${step('s2', 2, '解壓縮並放到固定位置', `<p>雙擊 ZIP 解壓縮，把資料夾放在<b>不會被移動或刪除的位置</b>（例如「文件／FigmaPlugins」）。Figma 之後會一直讀取這個位置，資料夾搬走外掛就會失效。</p>
           <p>每個工具資料夾裡都有一個 <span class="kbd">${esc(first.manifest)}</span>，下一步要選的就是它。</p>
           ${shot(['FigmaPlugins', '圖 2　每個工具資料夾內的 manifest.json'], tools.map((t) => `<div class="row">▸ ${esc(t.id)}</div>`).join('') + `<div class="row sub hl">${esc(first.manifest)}</div>`)}`)}

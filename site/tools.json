@@ -6,16 +6,22 @@
     "heroLead": "我在日常設計流程中做的 Figma 外掛與小工具合集。免費下載、匯入即用，每個工具都附使用說明與安裝教學。",
     "repo": "vannweng/toolbox",
     "allZipName": "toolbox-all.zip",
-    "year": 2026
+    "year": 2026,
+    "heroNote": "免費 · MIT 開源 · 需要 Figma 桌面版"
   },
   "categories": {
     "Figma Plugin": {
       "install": {
         "intro": "外掛需要用 <b>Figma Desktop App</b> 安裝，網頁版 Figma 無法匯入本機外掛。還沒安裝的話，請先到 Figma 官網下載桌面版。",
         "why": "這些工具是自己開發的外掛，不在 Figma 社群上架，所以走「開發中外掛」的方式安裝，安裝後用起來和一般外掛一樣。",
-        "menuPath": ["Plugins", "Development", "Import plugin from manifest…"],
+        "menuPath": [
+          "Plugins",
+          "Development",
+          "Import plugin from manifest…"
+        ],
         "manifest": "manifest.json"
-      }
+      },
+      "requires": "Figma 桌面版"
     }
   },
   "tools": [
@@ -28,14 +34,32 @@
       "summary": "把 Excel、CSV、Google Sheets、Notion 的資料變成 Figma 表格，再一鍵填進版型，延伸出多份設計。",
       "description": "從 Excel、CSV、Markdown、Google Sheets 連結、Notion 匯出檔，或直接貼上儲存格，產生 Auto layout 的 Grid 表格；再用「設計延伸」把每一列資料填進 Component 版型，一次複製出多份設計。",
       "features": [
-        { "title": "多種來源匯入", "text": "支援 .xlsx、.csv、.md、.html、Notion 匯出 .zip、Google Sheets 連結，也能直接貼上。" },
-        { "title": "產生 Auto layout 表格", "text": "輸出成可繼續編輯的 Grid 表格，最多 500 列、30 欄。" },
-        { "title": "設計延伸", "text": "把每一列資料填進版型，「延伸」複製多份，或「取代」既有版型，最多 50 筆。" }
+        {
+          "title": "多種來源匯入",
+          "text": "支援 .xlsx、.csv、.md、.html、Notion 匯出 .zip、Google Sheets 連結，也能直接貼上。"
+        },
+        {
+          "title": "產生 Auto layout 表格",
+          "text": "輸出成可繼續編輯的 Grid 表格，最多 500 列、30 欄。"
+        },
+        {
+          "title": "設計延伸",
+          "text": "把每一列資料填進版型，「延伸」複製多份，或「取代」既有版型，最多 50 筆。"
+        }
       ],
       "steps": [
-        { "title": "載入資料", "text": "切到「插入表格」，選擇檔案、貼上 Google Sheets 連結，或直接貼上儲存格。" },
-        { "title": "插入表格或切到設計延伸", "text": "確認預覽後插入表格；要做版型延伸就切到「設計延伸」分頁。" },
-        { "title": "設定版型與排列", "text": "把版型的文字圖層命名成欄位名稱（可加 <b>#</b>），或在文字中寫 <b>{{欄位名稱}}</b>，再設定左右間距、上下間距與每行個數。" }
+        {
+          "title": "載入資料",
+          "text": "切到「插入表格」，選擇檔案、貼上 Google Sheets 連結，或直接貼上儲存格。"
+        },
+        {
+          "title": "插入表格或切到設計延伸",
+          "text": "確認預覽後插入表格；要做版型延伸就切到「設計延伸」分頁。"
+        },
+        {
+          "title": "設定版型與排列",
+          "text": "把版型的文字圖層命名成欄位名稱（可加 <b>#</b>），或在文字中寫 <b>{{欄位名稱}}</b>，再設定左右間距、上下間距與每行個數。"
+        }
       ],
       "notes": [
         "Google Sheets 連結需設為「知道連結的任何人可檢視」；不想公開就改用貼上。",
@@ -44,7 +68,8 @@
       "thumb": "",
       "demo": "",
       "gallery": [],
-      "changelog": []
+      "changelog": [],
+      "pain": "資料在 Excel、Google Sheets 或 Notion，每次都要手動貼成 Figma 表格"
     },
     {
       "id": "bug-reporter",
@@ -55,15 +80,36 @@
       "summary": "框選設計稿上的問題範圍、填描述，自動包成 Bug 卡，並能匯出 Excel。",
       "description": "在 Figma 框選有問題的範圍並填寫描述，就會產生一個 Bug Frame；選取 Bug Frame 即可匯出含連結的 Excel。也能反向把 Excel 或 Google Sheets 的 Bug 清單匯入，產生對應的 Bug Frame。",
       "features": [
-        { "title": "框選即建立", "text": "框選截圖、文字、箭頭都可以，填描述、選裝置與重要程度後建立 Bug Frame。" },
-        { "title": "點標籤就能改", "text": "狀態、重要程度、裝置、日期，點卡片上的標籤就能在右側面板修改。" },
-        { "title": "匯出 Excel", "text": "選取 Bug Frame 匯出含連結的 Excel；沒選取就匯出整頁。也能複製貼進表格。" },
-        { "title": "表格匯入（反向）", "text": "貼上儲存格或 Google Sheets 連結，勾選要產生的列，一次產生多個 Bug Frame。" }
+        {
+          "title": "框選即建立",
+          "text": "框選截圖、文字、箭頭都可以，填描述、選裝置與重要程度後建立 Bug Frame。"
+        },
+        {
+          "title": "點標籤就能改",
+          "text": "狀態、重要程度、裝置、日期，點卡片上的標籤就能在右側面板修改。"
+        },
+        {
+          "title": "匯出 Excel",
+          "text": "選取 Bug Frame 匯出含連結的 Excel；沒選取就匯出整頁。也能複製貼進表格。"
+        },
+        {
+          "title": "表格匯入（反向）",
+          "text": "貼上儲存格或 Google Sheets 連結，勾選要產生的列，一次產生多個 Bug Frame。"
+        }
       ],
       "steps": [
-        { "title": "框選問題範圍", "text": "在畫布上框選有問題的範圍，截圖、文字、箭頭都可以。" },
-        { "title": "填寫並建立", "text": "Plugins → Development → <b>Bug 回報小工具</b>，填描述、選裝置與重要程度，按「建立」。" },
-        { "title": "調整與匯出", "text": "點卡片上的標籤修改狀態與重要程度；選取 Bug Frame 後按「下載 Excel」或「複製」。" }
+        {
+          "title": "框選問題範圍",
+          "text": "在畫布上框選有問題的範圍，截圖、文字、箭頭都可以。"
+        },
+        {
+          "title": "填寫並建立",
+          "text": "Plugins → Development → <b>Bug 回報小工具</b>，填描述、選裝置與重要程度，按「建立」。"
+        },
+        {
+          "title": "調整與匯出",
+          "text": "點卡片上的標籤修改狀態與重要程度；選取 Bug Frame 後按「下載 Excel」或「複製」。"
+        }
       ],
       "notes": [
         "不要刪除「Bug 元件」頁，裡面是狀態、裝置、重要程度、日期元件。",
@@ -72,7 +118,8 @@
       "thumb": "",
       "demo": "",
       "gallery": [],
-      "changelog": []
+      "changelog": [],
+      "pain": "測試時發現問題，截圖、寫描述、整理進表格要來回好幾趟"
     },
     {
       "id": "device-frames",
@@ -83,14 +130,32 @@
       "summary": "選取 Frame，一鍵產生各種裝置尺寸的畫面，可選擇是否加上裝置外框。",
       "description": "選取一個或多個 Frame，依 constraints 與 Auto Layout 重新排版成各種手機、平板、筆電、桌機尺寸，並可加上簡化的向量裝置外框做示意圖。原稿修改後可一鍵同步更新。",
       "features": [
-        { "title": "多裝置一次產生", "text": "內建 iPhone、Android、iPad、MacBook、Windows 筆電與桌機螢幕常用尺寸，也可自訂。" },
-        { "title": "外框可選", "text": "外框開關、深色／淺色、直向／橫向、機型標籤，全部是可編輯的一般圖層。" },
-        { "title": "原稿修改後重新同步", "text": "選取預覽畫板，按「重新同步選取的預覽」即可原地更新。" }
+        {
+          "title": "多裝置一次產生",
+          "text": "內建 iPhone、Android、iPad、MacBook、Windows 筆電與桌機螢幕常用尺寸，也可自訂。"
+        },
+        {
+          "title": "外框可選",
+          "text": "外框開關、深色／淺色、直向／橫向、機型標籤，全部是可編輯的一般圖層。"
+        },
+        {
+          "title": "原稿修改後重新同步",
+          "text": "選取預覽畫板，按「重新同步選取的預覽」即可原地更新。"
+        }
       ],
       "steps": [
-        { "title": "選取 Frame", "text": "在畫布上選取 Frame、Component 或 Instance，可以多選。" },
-        { "title": "選裝置與外觀", "text": "Plugins → Development → <b>裝置尺寸產生器</b>，勾選裝置，設定外框、深淺色與方向。" },
-        { "title": "產生並同步", "text": "按「產生」，結果會放在原 Frame 右側的「裝置預覽」畫板；原稿改了再按「重新同步」。" }
+        {
+          "title": "選取 Frame",
+          "text": "在畫布上選取 Frame、Component 或 Instance，可以多選。"
+        },
+        {
+          "title": "選裝置與外觀",
+          "text": "Plugins → Development → <b>裝置尺寸產生器</b>，勾選裝置，設定外框、深淺色與方向。"
+        },
+        {
+          "title": "產生並同步",
+          "text": "按「產生」，結果會放在原 Frame 右側的「裝置預覽」畫板；原稿改了再按「重新同步」。"
+        }
       ],
       "notes": [
         "外框是簡化的向量示意圖，沒有使用任何品牌官方素材。",
@@ -99,7 +164,8 @@
       "thumb": "",
       "demo": "",
       "gallery": [],
-      "changelog": []
+      "changelog": [],
+      "pain": "同一份設計稿要看手機、平板、筆電的版本，得一個個調整尺寸"
     }
   ]
 }
