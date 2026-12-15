@@ -1,0 +1,19 @@
+{
+  "name": "Bug 回報小工具",
+  "id": "bug-reporter-dev-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": [
+    "figma"
+  ],
+  "documentAccess": "dynamic-page",
+  "enablePrivatePluginApi": true,
+  "networkAccess": {
+    "allowedDomains": [
+      "https://docs.google.com",
+      "https://*.googleusercontent.com"
+    ],
+    "reasoning": "讀取使用者貼上的 Google Sheets 連結，在畫布上產生 Bug Frame。"
+  }
+}

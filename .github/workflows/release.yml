@@ -1,0 +1,21 @@
+# 推 v* 標籤（例如 v1.0.0）就自動打包 ZIP 並發佈到 Releases
+name: Release ZIPs
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 打包每個工具與全部合集
+        run: bash scripts/package-zips.sh
+      - name: 建立 Release 並附上 ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" _zips/*.zip --title "${{ github.ref_name }}" --generate-notes

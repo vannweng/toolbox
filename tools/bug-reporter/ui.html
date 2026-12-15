@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { --ac: #8a3fd6; --ac-bg: #f1e6fc; --ac-ink: #4b1d7e; --panel: var(--figma-color-bg-secondary, #f4f5f9); --card: var(--figma-color-bg, #fff); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font: 13px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    color: var(--figma-color-text, #222); background: var(--figma-color-bg, #fff);
+    display: flex; flex-direction: column; height: 100vh;
+  }
+  main { flex: 1; overflow-y: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; background: var(--panel); }
+  footer { padding: 10px 12px; border-top: 1px solid var(--figma-color-border, #e5e5e5); display: flex; flex-direction: column; gap: 6px; background: var(--card); }
+  h2 { font-size: 12px; margin: 0 0 4px; color: var(--figma-color-text-secondary, #666); font-weight: 600; }
+  button {
+    font: inherit; border-radius: 6px; padding: 8px 12px; cursor: pointer;
+    border: 1px solid var(--figma-color-border, #d4d4d4); background: var(--figma-color-bg, #fff); color: inherit;
+  }
+  button.primary { background: var(--ac); border-color: var(--ac); color: #fff; font-weight: 600; }
+  button.copy { background: var(--ac-bg); border-color: var(--ac); color: var(--ac-ink); font-weight: 600; }
+  button:disabled { opacity: .45; cursor: default; }
+  button.link { border: none; background: none; color: var(--ac); padding: 0; }
+  input, textarea {
+    font: inherit; color: inherit; background: var(--figma-color-bg, #fff);
+    border: 1px solid var(--figma-color-border, #d4d4d4); border-radius: 5px; padding: 5px 7px; width: 100%;
+  }
+  textarea { resize: vertical; min-height: 112px; }
+  input:focus, textarea:focus { outline: none; border-color: var(--ac); }
+  .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chips button { padding: 4px 14px; border-radius: 999px; }
+  .chips button.on { background: var(--ac-bg); border-color: var(--ac); color: var(--ac-ink); }
+  .chips[data-f=severity] button[data-v="高"].on { background: #fde8e8; border-color: #ef4444; color: #991b1b; }
+  .chips[data-f=severity] button[data-v="中"].on { background: #fdf1d8; border-color: #f59e0b; color: #7a4e06; }
+  .chips[data-f=severity] button[data-v="低"].on { background: #ececec; border-color: #8e8e8e; color: #444; }
+  .seg { display: flex; border: 1px solid var(--figma-color-border, #d4d4d4); border-radius: 6px; overflow: hidden; background: var(--card); }
+  .seg button { flex: 1; border: none; border-radius: 0; padding: 7px 10px; background: none; color: var(--figma-color-text-secondary, #666); font-weight: 600; }
+  .seg button + button { border-left: 1px solid var(--figma-color-border, #d4d4d4); }
+  .seg button.on { background: var(--ac); color: #fff; }
+  .card { background: var(--card); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .step { display: flex; align-items: center; gap: 8px; }
+  .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ac); color: #fff; text-align: center; line-height: 22px; font-size: 11px; }
+  .step .grow { flex: 1; min-width: 0; }
+  .ttl { font-weight: 600; }
+  .sub { font-size: 11px; color: var(--figma-color-text-secondary, #888); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ico { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #16a34a; color: #fff; text-align: center; line-height: 20px; font-size: 12px; font-weight: 700; }
+  .ico.warn { background: #d97706; }
+  .me { display: flex; gap: 6px; align-items: center; color: var(--figma-color-text-secondary, #666); }
+  .grow2 { flex: 1; min-width: 0; }
+  .me input { width: auto; flex: 1; min-width: 0; }
+  .msg { min-height: 18px; color: var(--figma-color-text-secondary, #666); white-space: pre-wrap; }
+  .msg.err { color: #dc2626; }
+  .msg.ok { color: #16a34a; }
+  .row2 { display: flex; gap: 6px; }
+  .row2 button { flex: 1; }
+  .tip { color: var(--figma-color-text-tertiary, #999); font-size: 11px; margin-top: 4px; }
+  .tabs { display: flex; border-bottom: 1px solid var(--figma-color-border, #e5e5e5); background: var(--card); }
+  .tabs button { flex: 1; border: none; border-radius: 0; background: none; padding: 10px; color: var(--figma-color-text-secondary, #666); }
+  .tabs button.sample { flex: none; font-size: 11px; color: var(--ac); padding: 10px 12px; }
+  .tabs button.on { color: var(--figma-color-text, #222); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ac); }
+  .list { background: var(--card); border: 1px solid var(--figma-color-border, #e5e5e5); border-radius: 6px; max-height: 360px; overflow: auto; }
+  .list table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  .list th { position: sticky; top: 0; background: var(--figma-color-bg-secondary, #f5f5f5); text-align: left; font-weight: 600; white-space: nowrap; }
+  .list th, .list td { padding: 6px; border-bottom: 1px solid var(--figma-color-border, #eee); vertical-align: top; }
+  .list tr:last-child td { border-bottom: none; }
+  .list td.nowrap { white-space: nowrap; }
+  .list td.desc { min-width: 140px; white-space: pre-wrap; }
+  .list tr.on td { background: rgba(138, 63, 214, .07); }
+  .list input { width: auto; margin: 0; }
+  .list .done { color: #16a34a; white-space: nowrap; }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="tabs"><button id="tabBtnReport" class="on">提報</button><button id="tabBtnImport">表格匯入</button><button id="btnSample" class="sample" title="下載範例 Excel（含填寫說明）">範例 Excel</button></div>
+
+  <main id="tabImport" class="hidden">
+    <div class="seg" id="srcMode">
+      <button data-m="paste" class="on">貼上儲存格</button>
+      <button data-m="link">Google Sheets 連結</button>
+    </div>
+    <div id="srcBox">
+      <textarea id="src" style="min-height:80px"></textarea>
+      <div class="tip" id="srcTip"></div>
+    </div>
+    <button id="btnRead">讀取</button>
+    <button id="btnRepaste" class="hidden">重新貼上</button>
+    <div id="importBox" class="hidden">
+      <div class="row2" style="justify-content:space-between;align-items:center">
+        <h2 id="importCount" style="margin:0"></h2>
+      </div>
+      <div id="list" class="list"></div>
+    </div>
+    <button id="btnImport" class="primary" disabled>產生 Bug Frame</button>
+    <button id="btnCopyLinks" class="hidden">複製新連結（依勾選順序）</button>
+  </main>
+
+  <main id="tabReport">
+    <div class="card">
+      <div class="step"><span class="num">1</span><div class="grow"><div class="ttl">框選範圍</div><div id="target" class="sub none">請框選有問題的範圍</div></div><span id="targetIcon" class="ico warn">!</span></div>
+    </div>
+
+    <div id="fileUrlBox" class="card hidden">
+      <h2>貼上本檔網址（產生連結用）</h2>
+      <div class="row2"><input id="fileUrl" placeholder="https://www.figma.com/design/…" /><button id="btnFileUrl" style="flex:0 0 auto">儲存</button></div>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="num">2</span><div class="ttl">描述問題</div></div>
+      <textarea id="desc" placeholder="例：詳細頁沒有「同意／退件」按鈕"></textarea>
+      <div class="me">
+        回報人 <input id="reporter" placeholder="姓名" class="grow2" />
+        分機 <input id="ext" placeholder="分機" style="max-width:160px" />
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="step"><span class="num">3</span><div class="ttl">裝置與重要程度</div></div>
+      <div><h2>裝置（複選）</h2><div class="chips" data-f="devices"></div></div>
+      <div><h2>重要程度</h2><div class="chips" data-f="severity"></div></div>
+    </div>
+
+    <button id="btnCreate" class="primary">建立 Bug 單</button>
+  </main>
+
+  <footer>
+    <div id="msg" class="msg"></div>
+    <div class="row2" id="exportRow">
+      <button id="btnCopy" class="copy">複製</button>
+      <button id="btnExcel">下載 Excel</button>
+    </div>
+  </footer>
+
+<script>
+  const OPTIONS = {
+    devices: ['WEB', 'Android', 'iOS', 'iPad'],
+    severity: ['高', '中', '低'],
+  };
+  const MULTI = { devices: true }; // 可複選的欄位
+  // 與團隊表格相同的欄位順序
+  const COLUMNS = [
+    ['date', '日期'], ['severity', '重要程度'], ['type', '類型'], ['reporter', '回報人'],
+    ['ext', '回報人分機'], ['flow', '流程/功能'], ['desc', '問題描述'], ['link', '連結'],
+    ['device', '裝置'], ['status', '解決狀態'], ['vendor', '廠商修復'], ['reply', '解決方式/回覆'], ['retest', '複測說明'], ['retestDate', '複測完成日'], ['note', '備註'],
+  ];
+  const picked = { devices: ['WEB'], severity: '中' };
+  let selCount = 0;
+  let needFileUrl = false;
+
+  const $ = (id) => document.getElementById(id);
+  const today = () => {
+    const d = new Date();
+    return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+  };
+
+  // ---------- 與 code.js 溝通 ----------
+  let reqSeq = 0;
+  const pending = {};
+  function call(type, payload) {
+    return new Promise((resolve, reject) => {
+      const reqId = ++reqSeq;
+      pending[reqId] = { resolve, reject };
+      parent.postMessage({ pluginMessage: Object.assign({ type, reqId }, payload || {}) }, '*');
+    });
+  }
+  window.onmessage = (e) => {
+    const m = e.data.pluginMessage;
+    if (!m) return;
+    if (m.type === 'reply') {
+      const p = pending[m.reqId];
+      delete pending[m.reqId];
+      if (p) (m.ok ? p.resolve(m.data) : p.reject(new Error(m.data)));
+    } else if (m.type === 'state') {
+      renderState(m);
+    }
+  };
+
+  function showMsg(text, kind) {
+    $('msg').textContent = text || '';
+    $('msg').className = 'msg' + (kind ? ' ' + kind : '');
+  }
+
+  function renderState(s) {
+    selCount = s.selection.length;
+    const el = $('target');
+    if (selCount) {
+      const names = s.selection.slice(0, 3).map((x) => x.name).join('、') + (selCount > 3 ? '…' : '');
+      el.textContent = '已選 ' + selCount + ' 個：' + names;
+      el.className = 'sub';
+      $('targetIcon').textContent = '✓';
+      $('targetIcon').className = 'ico';
+    } else {
+      el.textContent = '請框選有問題的範圍';
+      el.className = 'sub none';
+      $('targetIcon').textContent = '!';
+      $('targetIcon').className = 'ico warn';
+    }
+    needFileUrl = !!s.needFileUrl;
+    $('fileUrlBox').classList.toggle('hidden', !needFileUrl);
+    const n = s.scope.count;
+    const label = s.scope.scope === 'selection' ? '已選 ' + n + ' 條' : '全部 ' + n + ' 條';
+    $('btnExcel').textContent = '下載 Excel（' + label + '）';
+    $('btnCopy').textContent = '複製（' + label + '）';
+    $('btnExcel').disabled = $('btnCopy').disabled = !n;
+  }
+
+  // ---------- 選項按鈕 ----------
+  document.querySelectorAll('.chips[data-f]').forEach((box) => {
+    const f = box.dataset.f;
+    box.innerHTML = OPTIONS[f].map((o) => '<button data-v="' + o + '">' + o + '</button>').join('');
+    box.onclick = (e) => {
+      const v = e.target.dataset.v;
+      if (!v) return;
+      if (MULTI[f]) {
+        const list = picked[f];
+        const i = list.indexOf(v);
+        if (i >= 0) list.splice(i, 1); else list.push(v);
+        list.sort((a, b) => OPTIONS[f].indexOf(a) - OPTIONS[f].indexOf(b));
+      } else {
+        picked[f] = v;
+      }
+      renderChips();
+      saveSettings();
+    };
+  });
+  function renderChips() {
+    document.querySelectorAll('.chips[data-f]').forEach((box) => {
+      const f = box.dataset.f;
+      box.querySelectorAll('button').forEach((b) => {
+        const on = MULTI[f] ? picked[f].indexOf(b.dataset.v) >= 0 : b.dataset.v === picked[f];
+        b.classList.toggle('on', on);
+      });
+    });
+  }
+
+  // ---------- 設定（記住回報人與上次選項） ----------
+  function saveSettings() {
+    call('save-settings', { settings: { reporter: $('reporter').value.trim(), ext: $('ext').value.trim(), picked } });
+  }
+  $('reporter').onchange = saveSettings;
+  $('ext').onchange = saveSettings;
+  $('btnFileUrl').onclick = async () => {
+    try {
+      await call('save-file-url', { url: $('fileUrl').value.trim() });
+      showMsg('✓ 已儲存', 'ok');
+    } catch (err) { showMsg(err.message, 'err'); }
+  };
+
+  // ---------- 建立 Bug ----------
+  async function create() {
+    const desc = $('desc').value.trim();
+    if (!$('reporter').value.trim()) { $('reporter').focus(); return showMsg('請填寫回報人', 'err'); }
+    if (!desc) { $('desc').focus(); return showMsg('請填寫問題描述', 'err'); }
+    if (!selCount) return showMsg('請框選有問題的範圍', 'err');
+    try {
+      await call('create', {
+        values: {
+          desc, devices: picked.devices.slice(), severity: picked.severity,
+          reporter: $('reporter').value.trim(), ext: $('ext').value.trim(),
+          date: today(), status: '新成立',
+        },
+      });
+      $('desc').value = '';
+      $('desc').focus();
+      showMsg('✓ 已建立', 'ok');
+    } catch (err) { showMsg('建立失敗：' + err.message, 'err'); }
+  }
+  $('btnCreate').onclick = create;
+
+  // ---------- 匯出 ----------
+  async function getRows() {
+    try {
+      return await call('export');
+    } catch (err) {
+      if (err.message === 'NEED_FILE_URL') {
+        $('fileUrlBox').classList.remove('hidden');
+        $('fileUrl').focus();
+        throw new Error('請先貼上本檔網址');
+      }
+      throw err;
+    }
+  }
+
+  $('btnExcel').onclick = async () => {
+    try {
+      const res = await getRows();
+      const table = [COLUMNS.map((c) => c[1])].concat(res.rows.map((r) => COLUMNS.map((c) => r[c[0]] || '')));
+      const blob = buildXlsx(table, COLUMNS.findIndex((c) => c[0] === 'link'));
+      const d = new Date();
+      const stamp = d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'Bug回報_' + res.fileName + '_' + stamp + '.xlsx';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showMsg('✓ 已下載 ' + res.rows.length + ' 條', 'ok');
+    } catch (err) { showMsg(err.message, 'err'); }
+  };
+
+  $('btnCopy').onclick = async () => {
+    try {
+      const res = await getRows();
+      // 不含標題列，直接貼在表格最後一列下面
+      const tsv = res.rows.map((r) => COLUMNS.map((c) => String(r[c[0]] || '').replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n');
+      const ta = document.createElement('textarea');
+      ta.value = tsv;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showMsg('✓ 已複製 ' + res.rows.length + ' 條，貼到表格「日期」欄', 'ok');
+    } catch (err) { showMsg(err.message, 'err'); }
+  };
+
+
+  // ---------- 分頁 ----------
+  function showTab(name) {
+    $('tabReport').classList.toggle('hidden', name !== 'report');
+    $('tabImport').classList.toggle('hidden', name !== 'import');
+    $('exportRow').classList.toggle('hidden', name !== 'report');
+    $('tabBtnReport').classList.toggle('on', name === 'report');
+    $('tabBtnImport').classList.toggle('on', name === 'import');
+    showMsg('');
+  }
+  $('tabBtnReport').onclick = () => showTab('report');
+  $('tabBtnImport').onclick = () => showTab('import');
+
+  // ---------- 從表格匯入 ----------
+  let records = [];   // { date, severity, reporter, ext, desc, devices, status, link, exists, checked }
+  let newLinks = [];
+
+  // 解析 CSV／TSV（支援引號內的換行與逗號）
+  function parseDelimited(text, delim) {
+    const rows = [];
+    let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; }
+        else cell += c;
+      } else if (c === '"' && cell === '') q = true;
+      else if (c === delim) { row.push(cell); cell = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(cell); rows.push(row); row = []; cell = '';
+      } else cell += c;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  // 依標題文字對應欄位；找不到標題列時，假設是團隊表格的欄位順序
+  const HEADER_RULES = {
+    date: (h) => h.indexOf('日期') === 0,
+    severity: (h) => h.indexOf('重要程度') >= 0,
+    ext: (h) => h.indexOf('分機') >= 0,
+    reporter: (h) => h.indexOf('回報人') >= 0 && h.indexOf('分機') < 0,
+    desc: (h) => h.indexOf('問題描述') >= 0,
+    link: (h) => h.indexOf('連結') >= 0 || h.indexOf('截圖') >= 0,
+    device: (h) => h.indexOf('裝置') >= 0,
+    status: (h) => h.indexOf('狀態') >= 0,
+  };
+  function toRecords(table) {
+    let start = 0, cols = null;
+    for (let r = 0; r < Math.min(table.length, 10); r++) {
+      const hs = table[r].map((x) => String(x).trim());
+      if (!hs.some((h) => h.indexOf('問題描述') >= 0)) continue;
+      cols = {};
+      hs.forEach((h, i) => Object.keys(HEADER_RULES).forEach((k) => {
+        if (cols[k] === undefined && h && HEADER_RULES[k](h)) cols[k] = i;
+      }));
+      start = r + 1;
+      break;
+    }
+    if (!cols && table.every((r) => r.length <= 1)) cols = { desc: 0 }; // 只貼一欄：當作問題描述
+    if (!cols) COLUMNS.forEach((c, i) => { if (c[0] in HEADER_RULES) (cols = cols || {})[c[0]] = i; });
+    const get = (row, k) => (cols[k] === undefined ? '' : String(row[cols[k]] || '').trim());
+    return table.slice(start).map((row) => ({
+      date: get(row, 'date'),
+      severity: get(row, 'severity'),
+      reporter: get(row, 'reporter'),
+      ext: get(row, 'ext'),
+      desc: get(row, 'desc'),
+      devices: get(row, 'device').split(/[、,，\/\s]+/).filter(Boolean),
+      status: get(row, 'status'),
+      link: get(row, 'link'),
+    })).filter((r) => r.desc);
+  }
+
+  // Google Sheets：先用 JSONP（不受跨網域限制），失敗再抓 CSV
+  function loadJsonp(src) {
+    return new Promise((resolve, reject) => {
+      const cb = '__gviz' + Date.now();
+      const sc = document.createElement('script');
+      const timer = setTimeout(() => { fin(); reject(new Error('逾時')); }, 20000);
+      const fin = () => { clearTimeout(timer); delete window[cb]; sc.remove(); };
+      window[cb] = (resp) => {
+        fin();
+        if (!resp || resp.status === 'error' || !resp.table) return reject(new Error('無法讀取'));
+        // 標題列放在 cols 的 label；日期欄若沒有格式文字，c.v 會是 "Date(2026,11,3)"（月份從 0 起算）
+        const cell = (c) => {
+          if (!c) return '';
+          if (c.f != null) return String(c.f);
+          if (c.v == null) return '';
+          const d = /^Date\((\d+),(\d+),(\d+)/.exec(String(c.v));
+          return d ? d[1] + '/' + String(+d[2] + 1).padStart(2, '0') + '/' + String(d[3]).padStart(2, '0') : String(c.v);
+        };
+        const labels = resp.table.cols.map((c) => String(c.label || '').trim());
+        const rows = resp.table.rows.map((r) => (r.c || []).map(cell));
+        resolve(labels.some(Boolean) ? [labels].concat(rows) : rows);
+      };
+      sc.onerror = () => { fin(); reject(new Error('無法讀取')); };
+      sc.src = src(cb);
+      document.head.appendChild(sc);
+    });
+  }
+  async function loadSheet(url) {
+    const m = /docs\.google\.com\/spreadsheets\/d\/([\w-]+)/.exec(url);
+    const g = /[#&?]gid=(\d+)/.exec(url);
+    const base = 'https://docs.google.com/spreadsheets/d/' + m[1] + '/gviz/tq?';
+    const gid = g ? '&gid=' + g[1] : '';
+    try {
+      // headers=1：第一列當標題。若用 headers=0，標題文字會和日期混在同一欄，Google 會把日期清成空白
+      return await loadJsonp((cb) => base + 'tqx=out:json;responseHandler:' + cb + '&headers=1' + gid);
+    } catch (e) {
+      const csv = await call('fetch-text', { url: base + 'tqx=out:csv&headers=1' + gid });
+      if (/^\s*</.test(csv)) throw new Error('login');
+      return parseDelimited(csv, ',');
+    }
+  }
+
+  function renderList() {
+    $('importBox').classList.toggle('hidden', !records.length);
+    const all = records.length && records.every((r) => r.checked);
+    $('list').innerHTML = '<table><thead><tr>' +
+      '<th><input type="checkbox" data-all="1"' + (all ? ' checked' : '') + ' /></th>' +
+      '<th>狀態</th><th>裝置</th><th>重要程度</th><th>日期</th><th>回報人/分機</th><th>問題描述</th>' +
+      '</tr></thead><tbody>' +
+      records.map((r, i) => '<tr class="' + (r.checked ? 'on' : '') + '">' +
+        '<td><input type="checkbox" data-i="' + i + '"' + (r.checked ? ' checked' : '') + ' /></td>' +
+        '<td class="nowrap">' + esc(r.status || '新成立') + (r.exists ? '<div class="done">✓ 已在畫布</div>' : '') + '</td>' +
+        '<td class="nowrap">' + r.devices.map(esc).join('<br>') + '</td>' +
+        '<td class="nowrap">' + esc(r.severity) + '</td>' +
+        '<td class="nowrap">' + esc(r.date) + '</td>' +
+        '<td class="nowrap">' + esc(r.reporter + (r.ext ? '/#' + r.ext : '')) + '</td>' +
+        '<td class="desc">' + esc(r.desc) + '</td>' +
+        '</tr>').join('') +
+      '</tbody></table>';
+    const n = records.filter((r) => r.checked).length;
+    $('importCount').textContent = '共 ' + records.length + ' 條，已勾選 ' + n + ' 條';
+    $('btnImport').disabled = !n;
+    $('btnImport').textContent = '產生 Bug Frame（' + n + '）';
+  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  $('list').onchange = (e) => {
+    if (e.target.dataset.all) records.forEach((r) => (r.checked = e.target.checked));
+    else if (e.target.dataset.i !== undefined) records[e.target.dataset.i].checked = e.target.checked;
+    renderList();
+  };
+
+  // 來源：貼上儲存格（不含標題）或 Google Sheets 連結
+  let srcMode = 'paste';
+  const SRC_MODES = {
+    paste: { ph: '在表格選取資料列（不含標題）複製，貼到這裡', tip: '' },
+    link: { ph: 'https://docs.google.com/spreadsheets/d/…', tip: '表格需設為「知道連結的任何人可檢視」。' },
+  };
+  function setSrcMode(m) {
+    srcMode = m;
+    $('srcMode').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.m === m));
+    $('src').placeholder = SRC_MODES[m].ph;
+    $('srcTip').textContent = SRC_MODES[m].tip;
+    $('src').value = '';
+    showSrc(true);
+    records = [];
+    renderList();
+    $('src').focus();
+  }
+  // 貼上讀取成功後收起輸入框，只顯示表格
+  function showSrc(on) {
+    $('srcBox').classList.toggle('hidden', !on);
+    $('btnRead').classList.toggle('hidden', !on);
+    $('btnRepaste').classList.toggle('hidden', on);
+  }
+  $('btnRepaste').onclick = () => setSrcMode(srcMode);
+  $('srcMode').onclick = (e) => { if (e.target.dataset.m) setSrcMode(e.target.dataset.m); };
+  setSrcMode('paste');
+  // 貼上儲存格時自動讀取
+  $('src').addEventListener('paste', () => { if (srcMode === 'paste') setTimeout(() => $('btnRead').click(), 0); });
+
+  $('btnRead').onclick = async () => {
+    // 只去掉頭尾的換行；不能去掉開頭的 Tab，否則第一格空白時欄位會錯位
+    const src = $('src').value.replace(/^[\r\n]+|[\r\n]+$/g, '');
+    if (!src.trim()) return showMsg(srcMode === 'paste' ? '請貼上儲存格' : '請貼上連結', 'err');
+    $('btnRead').disabled = true;
+    showMsg('讀取中…');
+    try {
+      let table;
+      if (/docs\.google\.com\/spreadsheets\/d\//.test(src.trim())) {
+        try { table = await loadSheet(src.trim()); }
+        catch (e) { throw new Error('讀不到表格。請把共用設為「知道連結的任何人可檢視」，或直接複製儲存格貼上'); }
+      } else {
+        table = parseDelimited(src, src.indexOf('\t') >= 0 ? '\t' : ',');
+      }
+      records = toRecords(table);
+      if (!records.length) throw new Error('沒有讀到資料（需要有「問題描述」）');
+      const exists = await call('check-existing', { links: records.map((r) => r.link) });
+      records.forEach((r, i) => { r.exists = exists[i]; r.checked = !r.exists; });
+      newLinks = [];
+      $('btnCopyLinks').classList.add('hidden');
+      renderList();
+      showSrc(false);
+      showMsg('');
+    } catch (err) {
+      records = [];
+      renderList();
+      showMsg(err.message, 'err');
+    } finally {
+      $('btnRead').disabled = false;
+    }
+  };
+
+  $('btnImport').onclick = async () => {
+    const picked = records.filter((r) => r.checked);
+    if (!picked.length) return;
+    $('btnImport').disabled = true;
+    try {
+      const res = await call('import', { rows: picked.map((r) => ({
+        date: r.date, severity: r.severity, reporter: r.reporter, ext: r.ext,
+        desc: r.desc, devices: r.devices, status: r.status,
+      })) });
+      newLinks = res.links;
+      picked.forEach((r) => { r.exists = true; r.checked = false; });
+      renderList();
+      $('btnCopyLinks').classList.toggle('hidden', !newLinks.some(Boolean));
+      showMsg('✓ 已產生 ' + picked.length + ' 個', 'ok');
+    } catch (err) {
+      showMsg('產生失敗：' + err.message, 'err');
+      renderList();
+    }
+  };
+
+  $('btnCopyLinks').onclick = () => {
+    const ta = document.createElement('textarea');
+    ta.value = newLinks.join('\n');
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showMsg('✓ 已複製 ' + newLinks.length + ' 個連結，貼到表格「截圖/連結」欄', 'ok');
+  };
+
+  // ---------- 產生 .xlsx（不需外部套件） ----------
+  function xmlEsc(s) {
+    return String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '');
+  }
+  function colName(i) { let s = ''; i++; while (i) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+  const COL_WIDTHS = [12, 9, 10, 9, 11, 14, 48, 40, 18, 10, 12, 36, 36, 12, 30];
+  // 標題底色依欄位分組（同明度的柔和色）：日期～類型淺灰、回報人～裝置與複測欄淺藍、解決狀態淺紅、廠商欄與備註淺綠
+  const HEAD_GROUP = { date: 6, severity: 6, type: 6, status: 7, vendor: 8, reply: 8, note: 8 };
+  const HEAD_STYLES = COLUMNS.map((c) => HEAD_GROUP[c[0]] || 1);
+  // 重要程度、解決狀態做成下拉選單（至少到第 500 列）
+  function dropdowns(rowCount) {
+    const at = (k) => COLUMNS.findIndex((c) => c[0] === k);
+    const rows = Math.max(500, rowCount + 200);
+    return [{ col: at('severity'), list: ['高', '中', '低'], rows }, { col: at('status'), list: STATUS_LIST, rows }];
+  }
+  function buildXlsx(table, linkCol) {
+    return buildWorkbook([{ name: 'Bug回報', rows: table, widths: COL_WIDTHS, linkCol, filter: true, headStyles: HEAD_STYLES, validations: dropdowns(table.length) }]);
+  }
+
+  // sheets: [{ name, rows, widths, linkCol, filter, boldRows:[列索引], validations:[{ col, list, rows }] }]
+  // 樣式：1 = 標題粗體淺藍底、2 = 自動換行、3 = 超連結、4 = 粗體換行、5 = 灰色說明
+  //       6 = 標題粗體淺灰底、7 = 標題粗體淺紅底深紅字、8 = 標題粗體淺綠底
+  function buildWorkbook(sheets) {
+    const files = {}, sheetEntries = [], wbRels = [], defNames = [], overrides = [];
+    sheets.forEach((sh, si) => {
+      const n = si + 1, links = [], bold = sh.boldRows || [];
+      const rowsXml = sh.rows.map((row, r) => {
+        const cells = row.map((v, c) => {
+          const ref = colName(c) + (r + 1);
+          let style = r === 0 ? (sh.headStyles ? sh.headStyles[c] || 1 : 1) : bold.indexOf(r) >= 0 ? 4 : (sh.noteRows || []).indexOf(r) >= 0 ? 5 : 2;
+          if (r > 0 && c === sh.linkCol && v) { style = 3; links.push({ ref, url: v }); }
+          return '<c r="' + ref + '" t="inlineStr" s="' + style + '"><is><t xml:space="preserve">' + xmlEsc(v) + '</t></is></c>';
+        }).join('');
+        return '<row r="' + (r + 1) + '">' + cells + '</row>';
+      }).join('');
+      const ncol = Math.max.apply(null, sh.rows.map((r) => r.length));
+      const last = colName(ncol - 1) + sh.rows.length;
+      const dv = (sh.validations || []).map((v) => {
+        const col = colName(v.col);
+        return '<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="' + col + '2:' + col + (v.rows || 500) + '">' +
+          '<formula1>' + xmlEsc('"' + v.list.join(',') + '"') + '</formula1></dataValidation>';
+      });
+      files['xl/worksheets/sheet' + n + '.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+        '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+        '<sheetViews><sheetView workbookViewId="0"' + (si === 0 ? ' tabSelected="1"' : '') + '><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+        '<cols>' + sh.widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols>' +
+        '<sheetData>' + rowsXml + '</sheetData>' +
+        (sh.filter ? '<autoFilter ref="A1:' + last + '"/>' : '') +
+        (dv.length ? '<dataValidations count="' + dv.length + '">' + dv.join('') + '</dataValidations>' : '') +
+        (links.length ? '<hyperlinks>' + links.map((l, i) => '<hyperlink ref="' + l.ref + '" r:id="rId' + (i + 1) + '"/>').join('') + '</hyperlinks>' : '') +
+        '</worksheet>';
+      if (links.length) {
+        files['xl/worksheets/_rels/sheet' + n + '.xml.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          links.map((l, i) => '<Relationship Id="rId' + (i + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="' + xmlEsc(l.url) + '" TargetMode="External"/>').join('') +
+          '</Relationships>';
+      }
+      sheetEntries.push('<sheet name="' + xmlEsc(sh.name) + '" sheetId="' + n + '" r:id="rId' + n + '"/>');
+      wbRels.push('<Relationship Id="rId' + n + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' + n + '.xml"/>');
+      overrides.push('<Override PartName="/xl/worksheets/sheet' + n + '.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>');
+      if (sh.filter) defNames.push('<definedName name="_xlnm._FilterDatabase" localSheetId="' + si + '" hidden="1">\'' + xmlEsc(sh.name) + '\'!$A$1:$' + last.replace(/(\d+)$/, '$$$1') + '</definedName>');
+    });
+    const styles = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+      '<fonts count="5"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font>' +
+      '<font><u/><sz val="11"/><color rgb="FF0563C1"/><name val="Calibri"/></font>' +
+      '<font><i/><sz val="11"/><color rgb="FF8A8A8A"/><name val="Calibri"/></font>' +
+      '<font><b/><sz val="11"/><color rgb="FF9C2B23"/><name val="Calibri"/></font></fonts>' +
+      '<fills count="6"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFDDEBF7"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFF8D7D5"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFE2EFDA"/></patternFill></fill>' +
+      '<fill><patternFill patternType="solid"><fgColor rgb="FFEDEDED"/></patternFill></fill></fills>' +
+      '<borders count="1"><border/></borders>' +
+      '<cellStyleXfs count="1"><xf/></cellStyleXfs>' +
+      '<cellXfs count="9"><xf/>' +
+      '<xf fontId="1" fillId="2" applyFont="1" applyFill="1"/>' +
+      '<xf applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf fontId="2" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf fontId="1" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf fontId="3" applyFont="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf>' +
+      '<xf fontId="1" fillId="5" applyFont="1" applyFill="1"/>' +
+      '<xf fontId="4" fillId="3" applyFont="1" applyFill="1"/>' +
+      '<xf fontId="1" fillId="4" applyFont="1" applyFill="1"/>' +
+      '</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+    const n = sheets.length;
+    files['[Content_Types].xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+      '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+      '<Default Extension="xml" ContentType="application/xml"/>' +
+      '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+      overrides.join('') +
+      '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+      '</Types>';
+    files['_rels/.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+      '</Relationships>';
+    files['xl/workbook.xml'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+      '<sheets>' + sheetEntries.join('') + '</sheets>' +
+      (defNames.length ? '<definedNames>' + defNames.join('') + '</definedNames>' : '') +
+      '</workbook>';
+    files['xl/_rels/workbook.xml.rels'] = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' + wbRels.join('') +
+      '<Relationship Id="rId' + (n + 1) + '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '</Relationships>';
+    files['xl/styles.xml'] = styles;
+    return new Blob([zip(files)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  }
+
+  // ---------- 範例 Excel ----------
+  const STATUS_LIST = ['新成立', '修復中', '待測試', '複測未過', '評估中', '待南山確認', '新需求', '優化', '無需調整', '持續觀察', '已完成'];
+  // 各欄位：[必填, 填寫方式, 在 Figma 上的對應]
+  const FIELD_HELP = {
+    date: ['', '格式 YYYY/MM/DD；空白時用匯入當天', 'Bug 卡「日期」，可在右側面板修改'],
+    severity: ['', '下拉選擇：高／中／低', 'Bug 卡右上角標籤'],
+    type: ['', '外掛不使用，可自行填寫或留空', 'Figma 不顯示'],
+    reporter: ['', '回報人姓名', 'Bug 卡「回報人/分機」'],
+    ext: ['', '分機號碼，只填數字', 'Bug 卡「回報人/分機」，顯示為「姓名/#分機」'],
+    flow: ['', '外掛不使用，可自行填寫或留空', 'Figma 不顯示'],
+    desc: ['✓', '問題內容，可換行；前 10 個字會用在 Frame 名稱', 'Bug 卡「問題描述」與 Frame 名稱'],
+    link: ['', '外掛自動產生，匯入時留空', '點了直接跳到 Figma 上的 Bug Frame'],
+    device: ['', 'WEB／Android／iOS／iPad，可多選，用「、」分隔', 'Bug 卡裝置開關'],
+    status: ['', '下拉選擇（清單見「填寫說明」分頁）；空白時為「新成立」', 'Bug 卡左上角狀態標籤與外框顏色'],
+    vendor: ['', '廠商填寫修復情形', 'Figma 不顯示，下載 Excel 時留空'],
+    reply: ['', '廠商填寫解決方式或回覆內容', 'Figma 不顯示，下載 Excel 時留空'],
+    retest: ['', '複測後填寫結果與說明', 'Figma 不顯示，下載 Excel 時留空'],
+    retestDate: ['', '複測完成的日期，格式 YYYY/MM/DD', 'Figma 不顯示，下載 Excel 時留空'],
+    note: ['', '其他補充事項', 'Figma 不顯示，下載 Excel 時留空'],
+  };
+  function buildSample() {
+    const idx = (k) => COLUMNS.findIndex((c) => c[0] === k);
+    // 第 2 列為灰字說明；下拉欄直接放預設值，讓下拉樣式一打開就看得到
+    const DEFAULTS = { severity: '中', status: '新成立' };
+    const bugs = [COLUMNS.map((c) => c[1]), COLUMNS.map((c) => DEFAULTS[c[0]] || (FIELD_HELP[c[0]] || ['', ''])[1])];
+    const guide = [['欄位', '必填', '填寫方式', '在 Figma 上的對應']]
+      .concat(COLUMNS.map((c) => { const h = FIELD_HELP[c[0]] || ['', '', '']; return [c[1], h[0], h[1], h[2]]; }));
+    const statusRow = guide.length + 1, howRow = guide.length + 3;
+    guide.push(['', '', '', ''],
+      ['解決狀態清單', '', STATUS_LIST.join('、'), ''],
+      ['', '', '', ''],
+      ['怎麼用', '', '1. 在「Bug回報」分頁填寫，第 1 列標題不要改，第 2 列灰字說明可刪除\n2. 選取要匯入的資料列（不含標題）複製\n3. 外掛「表格匯入」→「貼上儲存格」貼上 → 產生 Bug Frame\n4. 在 Figma 修改後，用「下載 Excel」取得含連結的最新版本', '']);
+    return buildWorkbook([
+      { name: 'Bug回報', rows: bugs, widths: COL_WIDTHS, linkCol: idx('link'), filter: true, noteRows: [1], headStyles: HEAD_STYLES,
+        validations: dropdowns(bugs.length) },
+      { name: '填寫說明', rows: guide, widths: [14, 6, 56, 40], boldRows: [statusRow, howRow] },
+    ]);
+  }
+  $('btnSample').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(buildSample());
+    a.download = 'Bug回報_範例.xlsx';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  };
+
+  // 不壓縮的 ZIP 封裝
+  const CRC_TABLE = (() => {
+    const t = new Uint32Array(256);
+    for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+    return t;
+  })();
+  function crc32(buf) { let c = 0xFFFFFFFF; for (let i = 0; i < buf.length; i++) c = CRC_TABLE[(c ^ buf[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zip(files) {
+    const enc = new TextEncoder();
+    const parts = [], central = [];
+    let offset = 0;
+    Object.keys(files).forEach((name) => {
+      const nameBuf = enc.encode(name), data = enc.encode(files[name]), crc = crc32(data);
+      const local = new DataView(new ArrayBuffer(30));
+      local.setUint32(0, 0x04034b50, true); local.setUint16(4, 20, true); local.setUint16(8, 0, true);
+      local.setUint32(14, crc, true); local.setUint32(18, data.length, true); local.setUint32(22, data.length, true);
+      local.setUint16(26, nameBuf.length, true);
+      parts.push(new Uint8Array(local.buffer), nameBuf, data);
+      const cen = new DataView(new ArrayBuffer(46));
+      cen.setUint32(0, 0x02014b50, true); cen.setUint16(4, 20, true); cen.setUint16(6, 20, true);
+      cen.setUint32(16, crc, true); cen.setUint32(20, data.length, true); cen.setUint32(24, data.length, true);
+      cen.setUint16(28, nameBuf.length, true); cen.setUint32(42, offset, true);
+      central.push(new Uint8Array(cen.buffer), nameBuf);
+      offset += 30 + nameBuf.length + data.length;
+    });
+    const cenSize = central.reduce((s, b) => s + b.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);
+    end.setUint16(8, Object.keys(files).length, true); end.setUint16(10, Object.keys(files).length, true);
+    end.setUint32(12, cenSize, true); end.setUint32(16, offset, true);
+    return new Blob(parts.concat(central, [new Uint8Array(end.buffer)]));
+  }
+
+  // ---------- 啟動 ----------
+  (async () => {
+    renderChips();
+    const init = await call('init');
+    const s = init.settings || {};
+    $('reporter').value = s.reporter || '';
+    $('ext').value = s.ext || '';
+    if (s.picked) {
+      if (Array.isArray(s.picked.devices)) picked.devices = s.picked.devices.filter((d) => OPTIONS.devices.indexOf(d) >= 0);
+      if (s.picked.severity) picked.severity = s.picked.severity;
+    }
+    renderChips();
+    (s.reporter ? $('desc') : $('reporter')).focus();
+  })();
+</script>
+</body>
+</html>

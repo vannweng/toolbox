@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root {
+    --bg: var(--figma-color-bg, #fff);
+    --bg2: var(--figma-color-bg-secondary, #f5f5f5);
+    --text: var(--figma-color-text, #1e1e1e);
+    --muted: var(--figma-color-text-secondary, #8a8a8e);
+    --border: var(--figma-color-border, #e6e6e6);
+    --brand: var(--figma-color-bg-brand, #0d99ff);
+    --onbrand: var(--figma-color-text-onbrand, #fff);
+    --danger: var(--figma-color-text-danger, #e03e1a);
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 12px/1.45 Inter, -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    color: var(--text); background: var(--bg);
+    display: flex; flex-direction: column;
+  }
+  header { padding: 12px 14px 10px; border-bottom: 1px solid var(--border); }
+  .sel { font-size: 11px; color: var(--muted); }
+  .sel b { color: var(--text); font-weight: 600; }
+  main { flex: 1; overflow-y: auto; padding: 4px 14px 12px; }
+  h3 { font-size: 11px; font-weight: 600; margin: 14px 0 6px; color: var(--muted); letter-spacing: .02em; }
+  .seg { display: flex; background: var(--bg2); border-radius: 6px; padding: 2px; gap: 2px; }
+  .seg button {
+    flex: 1; border: 0; background: transparent; color: var(--text); padding: 6px 4px;
+    border-radius: 5px; font: inherit; cursor: pointer;
+  }
+  .seg button.on { background: var(--bg); box-shadow: 0 1px 2px rgba(0,0,0,.15); font-weight: 600; }
+  .hint { color: var(--muted); font-size: 11px; margin-top: 5px; }
+  .opts { display: grid; gap: 6px; }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .row .seg { flex: 1; }
+  .row > span { width: 56px; flex: none; }
+  label.chk { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+  .group { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 8px; overflow: hidden; }
+  .group-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 10px; background: var(--bg2); font-weight: 600;
+  }
+  .group-head a { color: var(--brand); cursor: pointer; font-weight: 400; font-size: 11px; }
+  .dev { display: flex; align-items: center; gap: 8px; padding: 5px 10px; cursor: pointer; }
+  .dev:hover { background: var(--bg2); }
+  .dev .name { flex: 1; }
+  .dev .size { color: var(--muted); font-variant-numeric: tabular-nums; }
+  .dev .del { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 14px; padding: 0 2px; }
+  .custom-form { display: grid; grid-template-columns: 1fr 58px 58px; gap: 6px; padding: 8px 10px; border-top: 1px solid var(--border); }
+  .custom-form select, .custom-form button { grid-column: span 1; }
+  input, select {
+    font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--border);
+    border-radius: 5px; padding: 5px 6px; min-width: 0;
+  }
+  .custom-form .wide { grid-column: 1 / 2; }
+  .custom-form button { grid-column: 2 / 4; }
+  footer { border-top: 1px solid var(--border); padding: 10px 14px 12px; display: grid; gap: 8px; }
+  .btn {
+    border: 0; border-radius: 6px; padding: 9px; font: inherit; font-weight: 600; cursor: pointer;
+    background: var(--brand); color: var(--onbrand);
+  }
+  .btn.sec { background: var(--bg2); color: var(--text); font-weight: 500; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  .status { font-size: 11px; color: var(--muted); min-height: 16px; }
+  .status.err { color: var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <div class="sel" id="sel">讀取中…</div>
+</header>
+
+<main>
+  <div class="hint">複製原 Frame 並改成裝置尺寸，依 constraints／Auto Layout 重新排版，產出可繼續編輯。</div>
+
+  <h3>外觀</h3>
+  <div class="opts">
+    <label class="chk"><input type="checkbox" id="bezel" /> 加上裝置外框（示意圖）</label>
+    <div class="row" id="colorRow"><span>外框顏色</span>
+      <div class="seg" id="color"><button data-v="dark">深色</button><button data-v="light">淺色</button></div>
+    </div>
+    <div class="row"><span>方向</span>
+      <div class="seg" id="orient"><button data-v="false">直向</button><button data-v="true">橫向</button></div>
+    </div>
+    <div class="hint" style="margin-top:0">橫向只套用在手機與平板。</div>
+    <label class="chk"><input type="checkbox" id="label" /> 顯示機型名稱與尺寸</label>
+  </div>
+
+  <h3>裝置</h3>
+  <div id="groups"></div>
+</main>
+
+<footer>
+  <div class="status" id="status"></div>
+  <button class="btn" id="go">產生</button>
+  <button class="btn sec" id="sync" disabled>重新同步選取的預覽</button>
+</footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  let state = null; // { groups, devices, customKinds, settings, customDevices }
+  let hasSource = false;
+
+  const KIND_LABEL = { phone: '手機', tablet: '平板', laptop: '筆電', monitor: '螢幕', none: '無外框' };
+
+  function send(msg) { parent.postMessage({ pluginMessage: msg }, '*'); }
+  function save() { send({ type: 'save', settings: state.settings, customDevices: state.customDevices }); }
+
+  function allDevices() { return state.devices.concat(state.customDevices); }
+  function selectedDevices() {
+    const set = new Set(state.settings.selected);
+    return allDevices().filter((d) => set.has(d.id));
+  }
+
+  function bindSeg(id, key, parse) {
+    const el = $(id);
+    el.addEventListener('click', (e) => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      state.settings[key] = parse ? parse(b.dataset.v) : b.dataset.v;
+      save(); render();
+    });
+  }
+
+  function paintSeg(id, value) {
+    for (const b of $(id).querySelectorAll('button')) b.classList.toggle('on', b.dataset.v === String(value));
+  }
+
+  function renderGroups() {
+    const root = $('groups');
+    root.innerHTML = '';
+    const sel = new Set(state.settings.selected);
+    for (const g of state.groups) {
+      const list = allDevices().filter((d) => d.group === g.id);
+      if (g.id !== 'custom' && !list.length) continue;
+      const box = document.createElement('div');
+      box.className = 'group';
+      const allOn = list.length && list.every((d) => sel.has(d.id));
+      box.innerHTML = '<div class="group-head"><span>' + g.name + '</span>' +
+        (list.length ? '<a>' + (allOn ? '全部取消' : '全選') + '</a>' : '') + '</div>';
+      const head = box.querySelector('a');
+      if (head) head.onclick = () => {
+        for (const d of list) allOn ? sel.delete(d.id) : sel.add(d.id);
+        state.settings.selected = Array.from(sel); save(); render();
+      };
+      for (const d of list) {
+        const row = document.createElement('label');
+        row.className = 'dev';
+        row.innerHTML = '<input type="checkbox"' + (sel.has(d.id) ? ' checked' : '') + ' />' +
+          '<span class="name"></span><span class="size">' + d.w + ' × ' + d.h + '</span>' +
+          (d.group === 'custom' ? '<button class="del" title="刪除">×</button>' : '');
+        row.querySelector('.name').textContent = d.name;
+        row.querySelector('input').onchange = (e) => {
+          e.target.checked ? sel.add(d.id) : sel.delete(d.id);
+          state.settings.selected = Array.from(sel); save(); renderFooter(); renderGroups();
+        };
+        const del = row.querySelector('.del');
+        if (del) del.onclick = (e) => {
+          e.preventDefault();
+          state.customDevices = state.customDevices.filter((x) => x.id !== d.id);
+          sel.delete(d.id);
+          state.settings.selected = Array.from(sel); save(); render();
+        };
+        box.appendChild(row);
+      }
+      if (g.id === 'custom') box.appendChild(customForm());
+      root.appendChild(box);
+    }
+  }
+
+  function customForm() {
+    const f = document.createElement('div');
+    f.className = 'custom-form';
+    f.innerHTML =
+      '<input class="wide" placeholder="名稱，例如：Galaxy Z Fold" id="cName" />' +
+      '<input type="number" placeholder="寬" id="cW" min="1" />' +
+      '<input type="number" placeholder="高" id="cH" min="1" />' +
+      '<select class="wide" id="cKind">' +
+        Object.keys(KIND_LABEL).map((k) => '<option value="' + k + '">外框：' + KIND_LABEL[k] + '</option>').join('') +
+      '</select>' +
+      '<button class="btn sec">新增</button>';
+    f.querySelector('button').onclick = () => {
+      const name = f.querySelector('#cName').value.trim();
+      const w = Math.round(+f.querySelector('#cW').value);
+      const h = Math.round(+f.querySelector('#cH').value);
+      const kind = f.querySelector('#cKind').value;
+      if (!name || !(w > 0) || !(h > 0)) { setStatus('請填寫名稱、寬、高。', true); return; }
+      const dev = Object.assign({ id: 'custom-' + Date.now(), group: 'custom', name: name, w: w, h: h }, state.customKinds[kind]);
+      state.customDevices.push(dev);
+      state.settings.selected.push(dev.id);
+      setStatus('已新增「' + name + '」。');
+      save(); render();
+    };
+    return f;
+  }
+
+  function renderFooter() {
+    const n = selectedDevices().length;
+    $('go').textContent = '產生（' + n + ' 台）';
+    $('go').disabled = !hasSource || !n;
+  }
+
+  function render() {
+    const s = state.settings;
+    paintSeg('color', s.color);
+    paintSeg('orient', s.landscape);
+    $('bezel').checked = s.bezel;
+    $('label').checked = s.label;
+    $('colorRow').style.opacity = s.bezel ? 1 : 0.4;
+    renderGroups();
+    renderFooter();
+  }
+
+  function setStatus(text, err) {
+    $('status').textContent = text || '';
+    $('status').classList.toggle('err', !!err);
+  }
+
+  bindSeg('color', 'color');
+  bindSeg('orient', 'landscape', (v) => v === 'true');
+  $('bezel').onchange = (e) => { state.settings.bezel = e.target.checked; save(); render(); };
+  $('label').onchange = (e) => { state.settings.label = e.target.checked; save(); render(); };
+
+  $('go').onclick = () => {
+    setStatus('準備中…');
+    $('go').disabled = true;
+    send({ type: 'generate', devices: selectedDevices(), settings: state.settings });
+  };
+  $('sync').onclick = () => { setStatus('同步中…'); send({ type: 'sync' }); };
+
+  window.onmessage = (e) => {
+    const msg = e.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'init') {
+      state = msg;
+      render();
+    } else if (msg.type === 'selection') {
+      hasSource = msg.sources.length > 0;
+      const el = $('sel');
+      if (msg.board) {
+        el.innerHTML = '已選取預覽：<b></b>';
+        el.querySelector('b').textContent = msg.board;
+      } else if (hasSource) {
+        el.innerHTML = '來源：<b></b>';
+        el.querySelector('b').textContent = msg.sources.join('、');
+      } else {
+        el.textContent = '請在畫布上選取一個 Frame（可多選）';
+      }
+      $('sync').disabled = !msg.board;
+      if (state) renderFooter();
+    } else if (msg.type === 'progress') {
+      setStatus(msg.text);
+    } else if (msg.type === 'done' || msg.type === 'error') {
+      setStatus(msg.text, msg.type === 'error');
+      if (state) renderFooter();
+    }
+  };
+
+  send({ type: 'ready' });
+</script>
+</body>
+</html>

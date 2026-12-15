@@ -1,0 +1,12 @@
+{
+  "name": "裝置尺寸產生器",
+  "id": "device-frames-dev-local",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"]
+  }
+}
