@@ -80,60 +80,43 @@ ${script}
 `;
 
 // ---------- 首頁 ----------
-const card = (t) => `
-        <article class="card" id="${esc(t.id)}" data-category="${esc(t.category)}">
-          <div class="card-head"><h3><a href="${page(t)}">${esc(t.name)}</a></h3><span class="ver">v${esc(t.version)}</span></div>
-          <div class="card-body">
-            <a class="front-link" href="${page(t)}" tabindex="-1" aria-hidden="true"><div class="front">
-              <div class="win">
-                <div class="win-bar"><i></i><i></i><i></i></div>
-                <div class="win-c">${imgOrSvg(t.thumb, ph.card[t.id] || '', t.name)}</div>
-              </div>
-            </div></a>
-            <p class="desc">${esc(t.summary)}</p>
-            <div class="card-actions">
-              <a class="btn btn-ghost btn-sm" href="${page(t)}">查看說明</a>
-              <a class="btn btn-primary btn-sm" href="${dl(t.id + '.zip')}">${dlIcon}下載</a>
-            </div>
-            <p class="req">${esc(requires(t))} · ${esc(t.category)}</p>
-          </div>
-        </article>`;
+const accentStyle = (t) => `--ac:${t.accent};--ac-rgb:${t.accentRgb}`;
 
-const chips = cats.length > 1
-  ? `<div class="filters">
-          <button class="chip on" data-filter="*">全部<span class="n">${tools.length}</span></button>
-          ${cats.map((c) => `<button class="chip" data-filter="${esc(c)}">${esc(c)}<span class="n">${tools.filter((t) => t.category === c).length}</span></button>`).join('\n          ')}
-        </div>`
-  : '';
+const chapter = (t, i) => `
+    <section class="ch${i % 2 ? ' flip' : ''}" id="${esc(t.id)}" style="${accentStyle(t)};--rgb:${t.accentRgb}">
+      <div class="wrap ch-grid">
+        <div class="ch-text">
+          <h2>${esc(t.name)} <span class="ver">v${esc(t.version)}</span></h2>
+          <p class="ch-pain">${esc(t.pain)}</p>
+          <p class="ch-sum">${esc(t.summary)}</p>
+          <ul class="ch-feat">${(t.features || []).map((f) => `<li>${esc(f.title)}</li>`).join('')}</ul>
+          <div class="ch-cta">
+            <a class="btn btn-primary" href="${dl(t.id + '.zip')}">${dlIcon}下載</a>
+            <a class="btn btn-ghost" href="${page(t)}">查看說明</a>
+          </div>
+          <p class="ch-req">${esc(requires(t))} · 免費 · MIT 開源</p>
+        </div>
+        <div class="ch-shot"><div class="plate"><div class="plate-in">${imgOrSvg(t.thumb, ph.card[t.id] || '', t.name)}</div></div></div>
+      </div>
+    </section>`;
 
 const indexBody = `
 <main>
   <section class="hero">
-    <div class="blob b1"></div>
     <div class="wrap">
       <h1>${site.heroTitle}</h1>
       <p class="lead">${esc(site.heroLead)}</p>
       <div class="hero-cta">
-        <a class="btn btn-primary" href="${dl(site.allZipName)}">${dlIcon}下載全部（ZIP）</a>
+        <a class="btn btn-primary" href="${dl(site.allZipName)}">${dlIcon}下載全部</a>
         <a class="btn btn-ghost" href="install.html">如何安裝 →</a>
       </div>
       <p class="hero-note">${esc(site.heroNote)}</p>
-      <ul class="pains">
-        ${tools.map((t) => `<li><a href="#${esc(t.id)}"><span class="pain-text">${esc(t.pain)}</span><span class="pain-tool">${esc(t.name)} <span aria-hidden="true">→</span></span></a></li>`).join('\n        ')}
-      </ul>
+      <nav class="dots" aria-label="跳到工具">${tools.map((t) => `<a href="#${esc(t.id)}" style="--c:${t.accent}"><i></i>${esc(t.name)}</a>`).join('')}</nav>
     </div>
   </section>
 
-  <section class="tools" id="tools">
-    <div class="wrap">
-      <div class="sec-head">
-        <h2>我的 <em>工具</em></h2>
-        ${chips}
-      </div>
-      <div class="grid">${tools.map(card).join('\n')}
-      </div>
-    </div>
-  </section>
+  <div id="tools">${tools.map(chapter).join('\n')}
+  </div>
 
   <div class="wrap">
     <section class="install">
@@ -149,15 +132,6 @@ const indexBody = `
     </section>
   </div>
 </main>`;
-
-const filterScript = cats.length > 1 ? `<script>
-  const chips=[...document.querySelectorAll('.chip')], cards=[...document.querySelectorAll('.card[data-category]')];
-  chips.forEach(c=>c.addEventListener('click',()=>{
-    chips.forEach(x=>x.classList.toggle('on',x===c));
-    const f=c.dataset.filter;
-    cards.forEach(k=>k.hidden=!(f==='*'||k.dataset.category===f));
-  }));
-</script>` : '';
 
 // ---------- 工具詳細頁 ----------
 const detail = (t) => {
@@ -179,7 +153,7 @@ const detail = (t) => {
     title: `${t.name} — ${site.name}`,
     active: 'tools',
     body: `
-<main class="wrap" style="position:relative">
+<main class="wrap" style="position:relative;${accentStyle(t)}">
   <div class="crumb"><a href="index.html">首頁</a> / <a href="index.html#tools">工具</a> / ${esc(t.name)}</div>
 
   <section class="detail-hero">
@@ -280,11 +254,11 @@ const installPage = () => {
 ${step('s0', 0, '開始前', `<p>${first.intro}</p><div class="callout"><b>為什麼要用 manifest 匯入？</b>${first.why}</div>`)}
 ${step('s1', 1, '下載 ZIP', `<p>全部一次下載，或只拿需要的那一個。<b>${esc(requires(tools[0]))}</b>才能匯入，下載前請先確認已安裝。</p>
           <div class="dl-list">
-            <a class="btn btn-primary" href="${dl(site.allZipName)}">${dlIcon}下載全部（ZIP）</a>
+            <a class="btn btn-primary" href="${dl(site.allZipName)}">${dlIcon}下載全部</a>
             <ul>${tools.map((t) => `<li><span>${esc(t.name)}</span><a href="${dl(t.id + '.zip')}">${dlIcon}${esc(t.id)}.zip</a></li>`).join('')}</ul>
           </div>`)}
 ${step('s2', 2, '解壓縮並放到固定位置', `<p>雙擊 ZIP 解壓縮，把資料夾放在<b>不會被移動或刪除的位置</b>（例如「文件／FigmaPlugins」）。Figma 之後會一直讀取這個位置，資料夾搬走外掛就會失效。</p>
-          <p>每個工具資料夾裡都有一個 <span class="kbd">${esc(first.manifest)}</span>，下一步要選的就是它。</p>
+          <p>每個工具資料夾裡都有一個 <span class="kbd">${esc(first.manifest)}</span>（外掛的設定檔），下一步要選的就是它。</p>
           ${shot(['選取檔案', '圖 2　選工具資料夾裡的 manifest.json'], tools.map((t) => `<div class="row">▸ ${esc(t.id)}</div>`).join('') + `<div class="row sub hl">${esc(first.manifest)}</div>`, 'install-folder.png')}`)}
 ${step('s3', 3, '從 manifest 匯入外掛', `<p>在 Figma Desktop 開啟任一設計檔，依序點選：</p>
           <p><b>${m1}</b>（外掛）→ <b>${m2}</b>（開發）→ <b>${m3}</b>（從 manifest 匯入外掛）</p>
@@ -319,7 +293,7 @@ ${step('s4', 4, '開始使用', `<p>匯入完成後，在 <b>${m1} → ${m2}</b>
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(join(here, 'assets'), join(out, 'assets'), { recursive: true });
-writeFileSync(join(out, 'index.html'), layout({ title: `${site.name}`, active: 'tools', body: indexBody, script: filterScript, extraHead: `\n<link rel="stylesheet" href="assets/home.css?v=${homeVersion}">` }));
+writeFileSync(join(out, 'index.html'), layout({ title: `${site.name}`, active: 'tools', body: indexBody, extraHead: `\n<link rel="stylesheet" href="assets/home.css?v=${homeVersion}">` }));
 writeFileSync(join(out, 'install.html'), installPage());
 for (const t of tools) writeFileSync(join(out, page(t)), detail(t));
 writeFileSync(join(out, '.nojekyll'), '');

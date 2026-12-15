@@ -1,4 +1,33 @@
-/* 只有首頁載入：Hero 的光暈 */
-  .blob{position:absolute;border-radius:50%;filter:blur(60px);z-index:-1;pointer-events:none}
-  .blob.b1{width:420px;height:420px;right:-80px;top:40px;
-    background:radial-gradient(circle at 35% 35%,var(--mustard),var(--rust) 55%,transparent 72%);opacity:.55}
+/* 只有首頁載入：工具整屏章節 */
+.dots{margin-top:36px;display:flex;gap:10px;flex-wrap:wrap}
+.dots a{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border:1px solid var(--line-2);border-radius:999px;font-size:14px}
+.dots a i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.dots a:hover{border-color:var(--c)}
+.ch{padding:80px 0;min-height:min(92vh,760px);display:flex;align-items:center;border-top:1px solid var(--line)}
+.ch:nth-of-type(even){background:#171b14}
+.ch-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:64px;align-items:center;width:100%}
+.ch.flip .ch-text{order:2}
+.ch h2{font-size:clamp(34px,4.2vw,52px);line-height:1.15;font-weight:700;letter-spacing:-.01em;color:var(--ac);display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+.ch h2 .ver{font-size:15px;font-weight:500;color:var(--muted);letter-spacing:0}
+.ch-pain{margin-top:18px;font-size:20px;line-height:1.55;color:var(--sand);max-width:26em;text-wrap:balance}
+.ch-sum{margin-top:12px;font-size:16px;max-width:30em;color:var(--muted)}
+.ch-feat{margin-top:26px;list-style:none;display:grid;gap:10px;max-width:26em}
+.ch-feat li{font-size:15px;display:flex;align-items:center;gap:12px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.ch-feat li::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--ac);flex:none}
+.ch-cta{margin-top:32px;display:flex;gap:12px;flex-wrap:wrap}
+.ch .btn-primary{background:var(--ac);color:var(--ink)}
+.ch .btn-primary:hover{background:var(--ac);filter:brightness(1.1)}
+.ch .btn-ghost:hover{border-color:var(--ac)}
+.ch-req{margin-top:16px;font-size:13px;color:var(--muted)}
+.ch-shot{display:flex;justify-content:center}
+.plate{background:rgba(var(--rgb),.12);border:1px solid rgba(var(--rgb),.28);border-radius:24px;padding:28px 36px;display:flex;justify-content:center}
+.plate-in{position:relative}
+.plate img.shot-img{display:block;position:static;width:auto;height:auto;max-height:440px;max-width:100%;border-radius:12px;box-shadow:0 16px 32px rgba(0,0,0,.4)}
+@media (max-width:820px){
+  .ch{padding:56px 0;min-height:0}
+  .ch-grid{grid-template-columns:1fr;gap:32px}
+  .ch.flip .ch-text{order:0}
+  .plate{padding:20px}
+  .plate img.shot-img{max-height:380px}
+  .ch-cta .btn{flex:1}
+}

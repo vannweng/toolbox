@@ -9,8 +9,8 @@
     --text: var(--figma-color-text, #1e1e1e);
     --muted: var(--figma-color-text-secondary, #8a8a8e);
     --border: var(--figma-color-border, #e6e6e6);
-    --brand: var(--figma-color-bg-brand, #0d99ff);
-    --onbrand: var(--figma-color-text-onbrand, #fff);
+    --brand: #178f55; /* 裝置與尺寸專屬綠色（不跟隨 Figma 主題藍） */
+    --onbrand: #fff;
     --danger: var(--figma-color-text-danger, #e03e1a);
   }
   * { box-sizing: border-box; }
@@ -42,6 +42,7 @@
     display: flex; align-items: center; justify-content: space-between;
     padding: 6px 10px; background: var(--bg2); font-weight: 600;
   }
+  input[type=checkbox] { accent-color: var(--brand); }
   .group-head a { color: var(--brand); cursor: pointer; font-weight: 400; font-size: 11px; }
   .dev { display: flex; align-items: center; gap: 8px; padding: 5px 10px; cursor: pointer; }
   .dev:hover { background: var(--bg2); }

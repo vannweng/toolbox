@@ -13,7 +13,7 @@
     "Figma Plugin": {
       "install": {
         "intro": "外掛需要用 <b>Figma Desktop App</b> 安裝，網頁版 Figma 無法匯入本機外掛。還沒安裝的話，請先到 Figma 官網下載桌面版。",
-        "why": "這些工具是自己開發的外掛，不在 Figma 社群上架，所以走「開發中外掛」的方式安裝，安裝後用起來和一般外掛一樣。",
+        "why": "這些工具是自己開發的外掛，不在 Figma 社群上架，所以走「開發中外掛」的方式安裝，安裝後用起來和一般外掛一樣。manifest.json 是外掛的設定檔，告訴 Figma 這個外掛叫什麼、程式放在哪，匯入它就等於安裝外掛。",
         "menuPath": [
           "Plugins",
           "Development",
@@ -32,15 +32,15 @@
       "version": "1.0.0",
       "updated": "2026-12-15",
       "summary": "把 Excel、CSV、Google Sheets、Notion 的資料變成 Figma 表格，再一鍵填進版型，延伸出多份設計。",
-      "description": "從 Excel、CSV、Markdown、Google Sheets 連結、Notion 匯出檔，或直接貼上儲存格，產生 Auto layout 的 Grid 表格；再用「設計延伸」把每一列資料填進 Component 版型，一次複製出多份設計。",
+      "description": "從 Excel、CSV、Markdown、Google Sheets 連結、Notion 匯出檔，或直接貼上儲存格，產生可自動調整大小的 Grid 表格（Auto layout）；再用「設計延伸」把每一列資料填進 Component 版型，一次複製出多份設計。",
       "features": [
         {
           "title": "多種來源匯入",
           "text": "支援 .xlsx、.csv、.md、.html、Notion 匯出 .zip、Google Sheets 連結，也能直接貼上。"
         },
         {
-          "title": "產生 Auto layout 表格",
-          "text": "輸出成可繼續編輯的 Grid 表格，最多 500 列、30 欄。"
+          "title": "產生可自動調整的表格",
+          "text": "輸出成可繼續編輯的 Grid 表格（Figma 的 Auto layout 排版，內容增減會自動撐開），最多 500 列、30 欄。"
         },
         {
           "title": "設計延伸",
@@ -69,7 +69,9 @@
       "demo": "table-importer.png",
       "gallery": [],
       "changelog": [],
-      "pain": "資料在 Excel、Google Sheets 或 Notion，每次都要手動貼成 Figma 表格"
+      "pain": "資料在 Excel、Google Sheets 或 Notion，每次都要手動貼成 Figma 表格",
+      "accent": "#4DA3FF",
+      "accentRgb": "77,163,255"
     },
     {
       "id": "bug-reporter",
@@ -119,7 +121,9 @@
       "demo": "bug-reporter.png",
       "gallery": [],
       "changelog": [],
-      "pain": "測試時發現問題，截圖、寫描述、整理進表格要來回好幾趟"
+      "pain": "測試時發現問題，截圖、寫描述、整理進表格要來回好幾趟",
+      "accent": "#B58BF2",
+      "accentRgb": "181,139,242"
     },
     {
       "id": "device-frames",
@@ -128,7 +132,7 @@
       "version": "0.1.0",
       "updated": "2026-12-11",
       "summary": "選取 Frame，一鍵產生各種裝置尺寸的畫面，可選擇是否加上裝置外框。",
-      "description": "選取一個或多個 Frame，依 constraints 與 Auto Layout 重新排版成各種手機、平板、筆電、桌機尺寸，並可加上簡化的向量裝置外框做示意圖。原稿修改後可一鍵同步更新。",
+      "description": "選取一個或多個 Frame，依你設好的 constraints（縮放規則）與 Auto Layout（自動排版）重新排版成各種手機、平板、筆電、桌機尺寸，並可加上簡化的向量裝置外框做示意圖。原稿修改後可一鍵同步更新。",
       "features": [
         {
           "title": "多裝置一次產生",
@@ -165,7 +169,9 @@
       "demo": "device-frames.png",
       "gallery": [],
       "changelog": [],
-      "pain": "同一份設計稿要看手機、平板、筆電的版本，得一個個調整尺寸"
+      "pain": "同一份設計稿要看手機、平板、筆電的版本，得一個個調整尺寸",
+      "accent": "#5FC48A",
+      "accentRgb": "95,196,138"
     }
   ]
 }

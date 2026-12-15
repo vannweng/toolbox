@@ -215,11 +215,6 @@
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 :focus-visible{outline:2px solid var(--mustard);outline-offset:3px;border-radius:4px}
 .hero-note{margin-top:14px;font-size:13px;color:var(--muted)}
-.pains{list-style:none;margin-top:40px;border-top:1px solid var(--line)}
-.pains a{display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center;padding:18px 4px;border-bottom:1px solid var(--line);transition:background .2s}
-.pains a:hover{background:rgba(214,207,183,.05)}
-.pain-text{font-size:17px;font-family:"Noto Sans TC",sans-serif}
-.pain-tool{font-size:14px;color:var(--mustard);white-space:nowrap;font-weight:500}
 .front-link{display:block}
 .card-actions{margin-top:auto;padding-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn-sm{height:44px;padding:0 14px;font-size:14px;justify-content:center;gap:8px;white-space:nowrap}
@@ -236,7 +231,7 @@
 .dl-list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .dl-list li a{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 4px;color:var(--mustard)}
 .dl-list li a:hover{text-decoration:underline}
-@media (max-width:540px){.pains a{grid-template-columns:1fr;gap:6px}.card-actions{grid-template-columns:1fr}}
+@media (max-width:540px){.card-actions{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* ---------- 真實截圖 ---------- */
@@ -247,3 +242,12 @@
 .shot.real .win{aspect-ratio:auto;background:#1d211a}
 .shot.real .win-c{padding:0;display:block}
 .shot.real .win-c .shot-img{position:static;width:100%;height:auto;object-fit:contain;display:block}
+
+/* 卡片開頭的使用情境：讓訪客先對號入座 */
+.card .pain{font-family:"Noto Sans TC",sans-serif;font-size:15px;line-height:1.6;color:var(--sand);margin:0 0 18px;min-height:3.2em}
+
+/* 各工具專屬色：卡片框線與下載按鈕 */
+main[style*="--ac"] .dl-bar{border-color:rgba(var(--ac-rgb),.38);background:linear-gradient(120deg,rgba(var(--ac-rgb),.12),transparent 60%)}
+main[style*="--ac"] .detail-hero h1{color:var(--ac)}
+main[style*="--ac"] .btn-primary{background:var(--ac);color:var(--ink)}
+main[style*="--ac"] .btn-primary:hover{background:var(--ac);filter:brightness(1.12)}

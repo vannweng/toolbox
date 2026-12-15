@@ -2,3 +2,4 @@ _site/
 _zips/
 node_modules/
 .DS_Store
+_preview/
