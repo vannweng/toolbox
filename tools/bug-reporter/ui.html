@@ -89,7 +89,7 @@
 </style>
 </head>
 <body>
-  <div class="tabs"><button id="tabBtnReport" class="on">提報</button><button id="tabBtnImport">表格匯入</button><button id="btnSample" class="sample" title="下載範例 Excel（含填寫說明）">範例 Excel</button></div>
+  <div class="tabs"><button id="tabBtnReport" class="on">提報</button><button id="tabBtnImport">表格同步</button><button id="btnSample" class="sample" title="下載範例 Excel（含填寫說明）">範例 Excel</button></div>
 
   <main id="tabImport" class="hidden">
     <div class="seg" id="srcMode">
@@ -111,6 +111,8 @@
     <div id="limitTip" class="soft hidden">建議一次不超過 20 筆</div>
     <button id="btnImport" class="primary" disabled>產生 Bug Frame</button>
     <button id="btnUpdate" class="upd hidden">更新畫布</button>
+    <button id="btnCopyBack" class="hidden">複製更新後的列</button>
+    <div id="syncTip" class="soft hidden">「更新畫布」以表格為準；「複製更新後的列」以畫布為準，貼回表格時請對準原本選取的第一格，其他格子不會被動到。</div>
     <button id="btnCopyLinks" class="hidden">複製新連結（依勾選順序）</button>
   </main>
 
@@ -340,7 +342,7 @@
       ta.select();
       document.execCommand('copy');
       ta.remove();
-      showMsg('✓ 已複製 ' + res.rows.length + ' 條，貼到表格「日期」欄', 'ok');
+      showMsg('✓ 已複製 ' + res.rows.length + ' 條，貼在表格最後一列下方。已在表格裡的 Bug 要更新，請用「表格同步」', 'ok');
     } catch (err) { showMsg(err.message, 'err'); }
   };
 
@@ -359,6 +361,7 @@
   $('tabBtnImport').onclick = () => showTab('import');
 
   // ---------- 從表格匯入 ----------
+  let lastTable = null; // 貼上的原始表格與欄位對應，複製更新後的列用
   let records = [];   // { date, severity, reporter, ext, desc, devices, status, link, exists, canvas, diff, checked }
   let newLinks = [];
 
@@ -408,7 +411,9 @@
     if (!cols && table.every((r) => r.length <= 1)) cols = { desc: 0 }; // 只貼一欄：當作問題描述
     if (!cols) COLUMNS.forEach((c, i) => { if (c[0] in HEADER_RULES) (cols = cols || {})[c[0]] = i; });
     const get = (row, k) => (cols[k] === undefined ? '' : String(row[cols[k]] || '').trim());
-    return table.slice(start).map((row) => ({
+    lastTable = { table, cols };
+    return table.slice(start).map((row, i) => ({
+      ri: start + i, // 在貼上內容裡的列位置，複製回表格時用來對回原本那一列
       date: get(row, 'date'),
       severity: get(row, 'severity'),
       reporter: get(row, 'reporter'),
@@ -493,6 +498,31 @@
   // 已在畫布且內容一致：不需要動作，不能勾選
   const idle = (r) => r.exists && !r.diff;
 
+  // 輸出成 TSV：含換行、Tab、引號的儲存格要加引號，貼回表格才不會錯位
+  const tsvCell = (v) => /[\t\r\n"]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v);
+  // 以貼上的原始表格為底，只把「勾選且與畫布不一致」的列，改成畫布上的值；
+  // 其他列、其他欄位一律原樣輸出，所以表格原本的內容（含空白）不會被動到
+  function buildBackText() {
+    const { table, cols } = lastTable;
+    const fix = {};
+    records.forEach((r) => { if (r.checked && r.exists && r.diff) fix[r.ri] = r; });
+    let changed = 0;
+    const lines = table.map((row, i) => {
+      const out = row.slice();
+      const r = fix[i];
+      if (r) {
+        const put = (k, v) => { if (cols[k] === undefined) return false; while (out.length <= cols[k]) out.push(''); out[cols[k]] = v; return true; };
+        let any = false;
+        if (r.diff.status !== undefined) any = put('status', r.canvas.status) || any;
+        if (r.diff.severity !== undefined) any = put('severity', r.canvas.severity) || any;
+        if (r.diff.devices !== undefined) any = put('device', r.canvas.devices.join('、')) || any;
+        if (any) changed++;
+      }
+      return out.map(tsvCell).join('\t');
+    });
+    return { text: lines.join('\n'), changed, total: table.length };
+  }
+
   function cell(r, key, html, extra) {
     const was = r.diff && r.diff[key];
     if (!was) return '<td class="nowrap">' + html + (extra || '') + '</td>';
@@ -527,7 +557,12 @@
     $('btnImport').classList.toggle('hidden', !toCreate && !!diffs);
     $('btnUpdate').classList.toggle('hidden', !diffs);
     $('btnUpdate').disabled = !toUpdate;
-    $('btnUpdate').textContent = '更新畫布（' + toUpdate + '）';
+    $('btnUpdate').textContent = '更新畫布・以表格為準（' + toUpdate + '）';
+    const canBack = !!(lastTable && lastTable.paste); // 只有貼上儲存格才能對回原本的列
+    $('btnCopyBack').classList.toggle('hidden', !diffs || !canBack);
+    $('btnCopyBack').disabled = !toUpdate;
+    $('btnCopyBack').textContent = '複製更新後的列・以畫布為準（' + toUpdate + '）';
+    $('syncTip').classList.toggle('hidden', !diffs);
     $('limitTip').classList.toggle('hidden', toCreate + toUpdate <= 20);
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -552,6 +587,7 @@
     $('src').value = '';
     showSrc(true);
     records = [];
+    lastTable = null;
     renderList();
     $('src').focus();
   }
@@ -574,14 +610,16 @@
     $('btnRead').disabled = true;
     showMsg('讀取中…');
     try {
-      let table;
+      let table, fromSheet = false;
       if (/docs\.google\.com\/spreadsheets\/d\//.test(src.trim())) {
+        fromSheet = true;
         try { table = await loadSheet(src.trim()); }
         catch (e) { throw new Error('讀不到表格。請把共用設為「知道連結的任何人可檢視」，或直接複製儲存格貼上'); }
       } else {
         table = parseDelimited(src, src.indexOf('\t') >= 0 ? '\t' : ',');
       }
       records = toRecords(table);
+      lastTable.paste = !fromSheet;
       if (!records.length) throw new Error('沒有讀到資料（需要有「問題描述」）');
       applyCheck(await call('check-existing', { links: records.map((r) => r.link) }));
       newLinks = [];
@@ -591,6 +629,7 @@
       showMsg('');
     } catch (err) {
       records = [];
+      lastTable = null;
       renderList();
       showMsg(err.message, 'err');
     } finally {
@@ -637,6 +676,19 @@
       showMsg('更新失敗：' + err.message, 'err');
       renderList();
     }
+  };
+
+  $('btnCopyBack').onclick = () => {
+    if (!lastTable) return;
+    const res = buildBackText();
+    if (!res.changed) return showMsg('沒有可更新的列', 'err');
+    const ta = document.createElement('textarea');
+    ta.value = res.text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    ta.remove();
+    showMsg('✓ 已複製 ' + res.total + ' 列（其中 ' + res.changed + ' 列已改成畫布上的值），貼回表格原本選取的第一格', 'ok');
   };
 
   $('btnCopyLinks').onclick = () => {
@@ -793,7 +845,7 @@
     guide.push(['', '', '', ''],
       ['解決狀態清單', '', STATUS_LIST.join('、'), ''],
       ['', '', '', ''],
-      ['怎麼用', '', '1. 在「Bug回報」分頁填寫，第 1 列標題不要改，第 2 列灰字說明可刪除\n2. 選取要匯入的資料列（不含標題）複製\n3. 外掛「表格匯入」→「貼上儲存格」貼上 → 產生 Bug Frame\n4. 在 Figma 修改後，用「下載 Excel」取得含連結的最新版本', '']);
+      ['怎麼用', '', '1. 在「Bug回報」分頁填寫，第 1 列標題不要改，第 2 列灰字說明可刪除\n2. 選取要匯入的資料列（不含標題）複製\n3. 外掛「表格同步」→「貼上儲存格」貼上 → 產生 Bug Frame\n4. 在 Figma 修改後，用「下載 Excel」取得含連結的最新版本', '']);
     return buildWorkbook([
       { name: 'Bug回報', rows: bugs, widths: COL_WIDTHS, linkCol: idx('link'), filter: true, noteRows: [1], headStyles: HEAD_STYLES,
         validations: dropdowns(bugs.length) },
