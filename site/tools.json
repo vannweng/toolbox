@@ -67,7 +67,28 @@
       ],
       "thumb": "table-importer.png",
       "demo": "table-importer.png",
-      "gallery": [],
+      "gallery": [
+        {
+          "file": "table-step1-load.png",
+          "title": "載入資料",
+          "caption": "貼上 Google Sheets 連結（需設為「知道連結的任何人可檢視」），按「讀取」就會預覽資料，第一列會當作欄位名稱。"
+        },
+        {
+          "file": "table-step2-insert.png",
+          "title": "插入表格",
+          "caption": "按「插入畫布」，畫布上就會出現可繼續編輯的 Figma 表格。"
+        },
+        {
+          "file": "table-step3-template.png",
+          "title": "選擇版型",
+          "caption": "切到「設計延伸」，在畫布選取一個設計卡片版型，外掛會列出版型裡對應的欄位。"
+        },
+        {
+          "file": "table-step4-extend.png",
+          "title": "一鍵延伸",
+          "caption": "選擇「延伸」，設定間距與每行個數後按「執行」，一次複製出多份設計，每份填入一列資料。"
+        }
+      ],
       "changelog": [],
       "pain": "資料在 Excel、Google Sheets 或 Notion，每次都要手動貼成 Figma 表格",
       "accent": "#4DA3FF",
