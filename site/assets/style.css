@@ -258,7 +258,7 @@ main[style*="--ac"] .btn-primary:hover{background:var(--ac);filter:brightness(1.
 .gal h3{font-size:24px;font-weight:600;color:var(--ac)}
 .gal p{margin-top:10px;font-size:15px;line-height:1.7;color:var(--muted)}
 .gal figure{margin:0;display:flex;justify-content:center;background:rgba(var(--ac-rgb,214,207,183),.08);border:1px solid var(--line);border-radius:16px;padding:20px}
-.gal img{display:block;width:auto;max-width:100%;max-height:420px;border-radius:10px}
+.gal img{display:block;width:auto;max-width:100%;max-height:480px;border-radius:10px}
 @media (max-width:900px){.gal li{grid-template-columns:1fr;gap:18px;padding:28px 0}.gal figure{padding:12px}}
 
 /* 工具詳細頁：整頁強調色跟隨該工具 */
@@ -266,3 +266,10 @@ main[style*="--ac"]{--mustard:var(--ac)}
 main[style*="--ac"] .know{border-color:rgba(var(--ac-rgb),.38);background:rgba(var(--ac-rgb),.07)}
 main[style*="--ac"] .mini:hover{border-color:rgba(var(--ac-rgb),.5)}
 main[style*="--ac"] .tag.new{background:var(--ac);border-color:var(--ac)}
+
+/* 下載回饋與檔案內容說明 */
+.zip-note{margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted);max-width:30em}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;max-width:min(92vw,560px);padding:14px 20px;border-radius:14px;background:#22271e;border:1px solid var(--line-2);box-shadow:0 12px 28px rgba(0,0,0,.4);font-size:15px;line-height:1.6;color:var(--sand)}
+.toast[hidden]{display:none}
+.toast a{color:var(--mustard);text-decoration:underline;text-underline-offset:3px;font-weight:500}
+.toast b{font-weight:600;word-break:break-all}

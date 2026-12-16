@@ -74,6 +74,19 @@ ${body}
     <span><a href="install.html">安裝教學</a> · <a href="${repoUrl}" target="_blank" rel="noopener">GitHub</a> · <a href="${repoUrl}/issues" target="_blank" rel="noopener">回報問題</a> · <a href="${repoUrl}/releases" target="_blank" rel="noopener">更新紀錄</a></span>
   </div>
 </footer>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+<script>
+(function(){
+  var t=document.getElementById('toast'),timer;
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href*="/releases/latest/download/"]'); if(!a) return;
+    var name=a.getAttribute('href').split('/').pop();
+    t.innerHTML='已開始下載 <b></b>。下載完成後，請看 <a href="install.html">安裝教學</a>。';
+    t.querySelector('b').textContent=name; t.hidden=false;
+    clearTimeout(timer); timer=setTimeout(function(){t.hidden=true},9000);
+  });
+})();
+</script>
 ${script}
 </body>
 </html>
@@ -170,6 +183,7 @@ const detail = (t) => {
         <a class="btn btn-ghost" href="install.html">安裝教學 →</a>
       </div>
       <p class="hero-note">${esc(requires(t))} · 免費 · MIT 開源</p>
+      <p class="zip-note">ZIP 解壓縮後是一個工具資料夾，內含 <span class="kbd">${esc(categories[t.category].install.manifest)}</span>、程式檔、說明與授權。整個資料夾保留，不要拆開。</p>
     </div>
     <div class="big-shot">
       <div class="stack"><div class="front">
@@ -257,6 +271,7 @@ const installPage = () => {
     <div>
 ${step('s0', 0, '開始前', `<p>${first.intro}</p><div class="callout"><b>為什麼要用 manifest 匯入？</b>${first.why}</div>`)}
 ${step('s1', 1, '下載 ZIP', `<p>全部一次下載，或只拿需要的那一個。<b>${esc(requires(tools[0]))}</b>才能匯入，下載前請先確認已安裝。</p>
+          <p>每個 ZIP 解壓縮後是一個工具資料夾，內含 <span class="kbd">${esc(first.manifest)}</span>、程式檔、說明與授權；「下載全部」則是把三個工具資料夾放在同一個 ZIP 裡。</p>
           <div class="dl-list">
             <a class="btn btn-primary" href="${dl(site.allZipName)}">${dlIcon}下載全部</a>
             <ul>${tools.map((t) => `<li><span>${esc(t.name)}</span><a href="${dl(t.id + '.zip')}">${dlIcon}${esc(t.id)}.zip</a></li>`).join('')}</ul>
