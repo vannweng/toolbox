@@ -156,6 +156,11 @@
           "file": "bug-reporter-excel.png",
           "caption": "選取 Bug 卡即可匯出 Excel，欄位包含日期、重要程度、回報人與問題描述，也附有回到畫面的連結。",
           "title": "匯出"
+        },
+        {
+          "file": "bug-reporter-sync.png",
+          "title": "同步",
+          "caption": "切到「表格同步」貼上表格，和畫布不一致的列會標成黃字。可以更新畫布，也能複製更新後的列貼回表格。"
         }
       ],
       "changelog": [
