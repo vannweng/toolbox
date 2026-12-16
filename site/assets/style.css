@@ -269,7 +269,7 @@ main[style*="--ac"] .tag.new{background:var(--ac);border-color:var(--ac)}
 
 /* 下載回饋與檔案內容說明 */
 .zip-note{margin-top:10px;font-size:13px;line-height:1.7;color:var(--muted);max-width:30em}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:20;max-width:min(92vw,560px);padding:14px 20px;border-radius:14px;background:#22271e;border:1px solid var(--line-2);box-shadow:0 12px 28px rgba(0,0,0,.4);font-size:15px;line-height:1.6;color:var(--sand)}
+.toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;bottom:24px;z-index:20;max-width:min(calc(100vw - 32px),560px);padding:14px 20px;border-radius:14px;background:#22271e;border:1px solid var(--line-2);box-shadow:0 12px 28px rgba(0,0,0,.4);font-size:15px;line-height:1.6;color:var(--sand)}
 .toast[hidden]{display:none}
 .toast a{color:var(--mustard);text-decoration:underline;text-underline-offset:3px;font-weight:500}
 .toast b{font-weight:600;word-break:break-all}
