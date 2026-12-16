@@ -3,7 +3,7 @@
 //   Bug 卡放在最上方；選到畫面裡的元件時，會以整個畫面為單位
 // - 匯出：讀取 Bug 卡上的文字（以畫布為準），連結指向 Bug Frame
 
-figma.showUI(__html__, { width: 420, height: 680, themeColors: true });
+figma.showUI(__html__, { width: 600, height: 780, themeColors: true });
 
 var CARD_W = 1600;  // Bug 卡寬度（最小字級 30px）
 var PAD = 80;       // Bug Frame 內距
@@ -547,21 +547,120 @@ function normalizeStatus(s) {
   return s;
 }
 
-// 表格連結若指向本檔案裡還存在的 Bug Frame，就視為已在畫布上
-async function checkExisting(links) {
+// 重要程度統一成 高／中／低；裝置統一成 DEVICES 的寫法並依清單排序
+function normalizeSeverity(s) {
+  s = String(s || '');
+  if (s.indexOf('高') >= 0) return '高';
+  if (s.indexOf('中') >= 0) return '中';
+  if (s.indexOf('低') >= 0) return '低';
+  return s.trim();
+}
+function normalizeDevices(list) {
+  var out = [];
+  (list || []).forEach(function (raw) {
+    var d = DEVICE_ALIAS[String(raw).toLowerCase()] || DEVICE_ALIAS[raw] || String(raw).trim();
+    if (d && out.indexOf(d) < 0) out.push(d);
+  });
+  return out.sort(function (a, b) {
+    var A = DEVICES.indexOf(a), B = DEVICES.indexOf(b);
+    return (A < 0 ? 99 : A) - (B < 0 ? 99 : B);
+  });
+}
+
+// 連結指向本檔案裡的 Bug Frame 時，回傳那個 Bug Frame
+async function bugFromLink(url) {
+  url = String(url || '');
   var key = getFileKey();
+  var m = url.match(/node-id=(\d+)[-:](\d+)/);
+  if (!m || !key || fileKeyFromUrl(url) !== key) return null;
+  var n = await figma.getNodeByIdAsync(m[1] + ':' + m[2]);
+  return n && !n.removed ? getBugFrame(n) : null;
+}
+
+// 表格連結若指向本檔案裡還存在的 Bug Frame，就視為已在畫布上，並讀出卡片上的值供比對
+async function checkExisting(links) {
   var out = [];
   for (var i = 0; i < links.length; i++) {
-    var url = String(links[i] || '');
-    var m = url.match(/node-id=(\d+)[-:](\d+)/);
-    var exists = false;
-    if (m && key && fileKeyFromUrl(url) === key) {
-      var n = await figma.getNodeByIdAsync(m[1] + ':' + m[2]);
-      exists = !!(n && !n.removed && getBugFrame(n));
-    }
-    out.push(exists);
+    var b = await bugFromLink(links[i]);
+    if (!b) { out.push({ exists: false }); continue; }
+    var card = cardOf(b);
+    out.push({
+      exists: true,
+      canvas: {
+        status: normalizeStatus(readStatus(card)),
+        severity: normalizeSeverity(readTags(card, 'severity')[0]),
+        devices: normalizeDevices(readDevices(card)),
+      },
+    });
   }
   return out;
+}
+
+// 把標籤換成指定的值：元件實例直接切換變體，舊版標籤換成新的元件實例
+async function setTag(card, key, value, fonts) {
+  var node = card.findOne(function (n) { return n.name === key + '-pill'; });
+  if (!node) return;
+  if (node.type === 'INSTANCE') {
+    var k = propKey(node, COMPONENTS[key].prop);
+    if (k) {
+      var p = {};
+      p[k] = value;
+      try { node.setProperties(p); return; } catch (e) { /* 沒有這個變體，改用下面的方式 */ }
+    }
+  }
+  var inst = await tagInstance(key, value, fonts, true);
+  if (!inst) return;
+  var parent = node.parent;
+  parent.insertChild(parent.children.indexOf(node), inst);
+  node.remove();
+}
+
+async function setDevices(card, devices, fonts) {
+  var known = devices.filter(function (d) { return DEVICES.indexOf(d) >= 0; });
+  var unknown = devices.filter(function (d) { return DEVICES.indexOf(d) < 0; });
+  var inst = card.findOne(function (n) { return n.type === 'INSTANCE' && n.name === 'devices'; });
+  var olds = card.findAll(function (n) { return n.name === 'device-pill'; });
+  var anchor = inst || olds[0];
+  if (!anchor) return;
+  var parent = anchor.parent;
+  if (!inst) {
+    inst = await devicesInstance(known, fonts);
+    parent.insertChild(parent.children.indexOf(anchor), inst);
+  } else {
+    var props = {};
+    DEVICES.forEach(function (d) {
+      var k = propKey(inst, d);
+      if (k) props[k] = known.indexOf(d) >= 0;
+    });
+    inst.setProperties(props);
+  }
+  olds.forEach(function (n) { n.remove(); });
+  var at = parent.children.indexOf(inst) + 1;
+  unknown.forEach(function (d, i) { parent.insertChild(at + i, pill(d, 'device', fonts, null)); });
+}
+
+// 以表格內容更新畫布上的 Bug 卡（狀態、重要程度、裝置）
+async function updateRows(rows) {
+  var fonts = await loadFonts();
+  var done = 0, touched = [];
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    var b = await bugFromLink(r.link);
+    if (!b) continue;
+    var card = cardOf(b);
+    var status = normalizeStatus(r.status);
+    await setTag(card, 'status', status, fonts);
+    if (r.severity) await setTag(card, 'severity', normalizeSeverity(r.severity), fonts);
+    await setDevices(card, normalizeDevices(r.devices), fonts);
+    card.strokes = solid(statusColor(status));
+    touched.push(b);
+    done++;
+  }
+  if (touched.length) {
+    figma.currentPage.selection = touched;
+    figma.viewport.scrollAndZoomIntoView(touched);
+  }
+  return { updated: done };
 }
 
 async function importRows(rows) {
@@ -621,6 +720,7 @@ async function importRows(rows) {
 
 // ---------- 匯出 ----------
 
+// 只計算選取範圍內的 Bug Frame；開啟外掛時不掃描整頁
 function bugsInScope() {
   var picked = [];
   var add = function (b) { if (b && picked.indexOf(b) < 0) picked.push(b); };
@@ -630,8 +730,24 @@ function bugsInScope() {
     // 選到包含 Bug Frame 的 Section／群組時，也算進去
     if ('findAllWithCriteria' in n) n.findAllWithCriteria({ pluginData: { keys: ['bugFrame'] } }).forEach(add);
   });
-  if (picked.length) return { bugs: picked, scope: 'selection' };
-  return { bugs: figma.currentPage.findAllWithCriteria({ pluginData: { keys: ['bugFrame'] } }), scope: 'page' };
+  return { bugs: picked, scope: picked.length ? 'selection' : 'none' };
+}
+
+function cardOf(b) {
+  return b.findOne(function (n) { return n.name === 'Bug 卡'; }) || b;
+}
+
+// 依狀態清單順序統計各狀態數量，例：已完成 2、新成立 1
+function statusCounts(bugs) {
+  var map = {};
+  bugs.forEach(function (b) {
+    var s = normalizeStatus(readStatus(cardOf(b)));
+    map[s] = (map[s] || 0) + 1;
+  });
+  var out = [];
+  STATUSES.forEach(function (st) { if (map[st[0]]) { out.push([st[0], st[1], map[st[0]]]); delete map[st[0]]; } });
+  Object.keys(map).forEach(function (k) { out.push([k, '#8E8E8E', map[k]]); });
+  return out;
 }
 
 function texts(node, name) {
@@ -641,12 +757,14 @@ function texts(node, name) {
 }
 
 function exportRows() {
-  var bugs = bugsInScope().bugs.slice().sort(function (a, b) {
+  var scoped = bugsInScope().bugs;
+  if (!scoped.length) throw new Error('請先選取要匯出的 Bug Frame（全選可按 ⌘A）');
+  var bugs = scoped.slice().sort(function (a, b) {
     var A = a.absoluteBoundingBox, B = b.absoluteBoundingBox;
     return A.y - B.y || A.x - B.x; // 由上到下、由左到右
   });
   var rows = bugs.map(function (b) {
-    var card = b.findOne(function (n) { return n.name === 'Bug 卡'; }) || b;
+    var card = cardOf(b);
     var who = (texts(card, 'reporter')[0] || '').split('/');
     var r = {
       date: readDate(card),
@@ -681,6 +799,7 @@ function pushState() {
     type: 'state',
     selection: topLevelSelection().map(function (n) { return { name: n.name }; }),
     scope: { count: s.bugs.length, scope: s.scope },
+    statusCounts: statusCounts(s.bugs),
     needFileUrl: !getFileKey(),
   });
 }
@@ -733,6 +852,10 @@ figma.ui.onmessage = async function (msg) {
         break;
       case 'import':
         data = await importRows(msg.rows || []);
+        pushState();
+        break;
+      case 'update':
+        data = await updateRows(msg.rows || []);
         pushState();
         break;
       case 'fetch-text': {

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <style>
-  :root { --ac: #8a3fd6; --ac-bg: #f1e6fc; --ac-ink: #4b1d7e; --panel: var(--figma-color-bg-secondary, #f4f5f9); --card: var(--figma-color-bg, #fff); }
+  :root { --ac: #E58BC9; --ac-bg: #fbe8f5; --ac-ink: #7a2a62; --on-ac: #3d0f30; --panel: var(--figma-color-bg-secondary, #f4f5f9); --card: var(--figma-color-bg, #fff); }
   * { box-sizing: border-box; }
   body {
     margin: 0; font: 13px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
@@ -17,10 +17,10 @@
     font: inherit; border-radius: 6px; padding: 8px 12px; cursor: pointer;
     border: 1px solid var(--figma-color-border, #d4d4d4); background: var(--figma-color-bg, #fff); color: inherit;
   }
-  button.primary { background: var(--ac); border-color: var(--ac); color: #fff; font-weight: 600; }
+  button.primary { background: var(--ac); border-color: var(--ac); color: var(--on-ac); font-weight: 600; }
   button.copy { background: var(--ac-bg); border-color: var(--ac); color: var(--ac-ink); font-weight: 600; }
   button:disabled { opacity: .45; cursor: default; }
-  button.link { border: none; background: none; color: var(--ac); padding: 0; }
+  button.link { border: none; background: none; color: var(--ac-ink); padding: 0; }
   input, textarea {
     font: inherit; color: inherit; background: var(--figma-color-bg, #fff);
     border: 1px solid var(--figma-color-border, #d4d4d4); border-radius: 5px; padding: 5px 7px; width: 100%;
@@ -36,10 +36,10 @@
   .seg { display: flex; border: 1px solid var(--figma-color-border, #d4d4d4); border-radius: 6px; overflow: hidden; background: var(--card); }
   .seg button { flex: 1; border: none; border-radius: 0; padding: 7px 10px; background: none; color: var(--figma-color-text-secondary, #666); font-weight: 600; }
   .seg button + button { border-left: 1px solid var(--figma-color-border, #d4d4d4); }
-  .seg button.on { background: var(--ac); color: #fff; }
+  .seg button.on { background: var(--ac); color: var(--on-ac); }
   .card { background: var(--card); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; }
   .step { display: flex; align-items: center; gap: 8px; }
-  .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ac); color: #fff; text-align: center; line-height: 22px; font-size: 11px; }
+  .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ac); color: var(--on-ac); font-weight: 700; text-align: center; line-height: 22px; font-size: 11px; }
   .step .grow { flex: 1; min-width: 0; }
   .ttl { font-weight: 600; }
   .sub { font-size: 11px; color: var(--figma-color-text-secondary, #888); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -56,16 +56,33 @@
   .tip { color: var(--figma-color-text-tertiary, #999); font-size: 11px; margin-top: 4px; }
   .tabs { display: flex; border-bottom: 1px solid var(--figma-color-border, #e5e5e5); background: var(--card); }
   .tabs button { flex: 1; border: none; border-radius: 0; background: none; padding: 10px; color: var(--figma-color-text-secondary, #666); }
-  .tabs button.sample { flex: none; font-size: 11px; color: var(--ac); padding: 10px 12px; }
+  .tabs button.sample { flex: none; font-size: 11px; color: var(--figma-color-text-tertiary, #aaa); padding: 10px 12px; }
   .tabs button.on { color: var(--figma-color-text, #222); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ac); }
-  .list { background: var(--card); border: 1px solid var(--figma-color-border, #e5e5e5); border-radius: 6px; max-height: 360px; overflow: auto; }
+  .list { background: var(--card); border: 1px solid var(--figma-color-border, #e5e5e5); border-radius: 6px; max-height: calc(100vh - 360px); min-height: 200px; overflow: auto; }
   .list table { border-collapse: collapse; width: 100%; font-size: 12px; }
   .list th { position: sticky; top: 0; background: var(--figma-color-bg-secondary, #f5f5f5); text-align: left; font-weight: 600; white-space: nowrap; }
   .list th, .list td { padding: 6px; border-bottom: 1px solid var(--figma-color-border, #eee); vertical-align: top; }
   .list tr:last-child td { border-bottom: none; }
   .list td.nowrap { white-space: nowrap; }
   .list td.desc { min-width: 140px; white-space: pre-wrap; }
-  .list tr.on td { background: rgba(138, 63, 214, .07); }
+  .list tr.on td { background: rgba(229, 139, 201, .16); }
+  .list tr.upd.on td { background: rgba(255, 214, 10, .13); }
+  .list tr.new td:first-child { box-shadow: inset 4px 0 0 #E58BC9; }
+  .list tr.upd td:first-child { box-shadow: inset 4px 0 0 #FFD60A; }
+  /* 與畫布不一致：表格的新值用亮黃字標出，下方小字（刪除線）是畫布上原本的值 */
+  .list .chg { color: #a16207; font-weight: 700; }
+  .figma-dark .list .chg { color: #FFE14D; }
+  .list .was { margin-top: 2px; font-size: 11px; color: var(--figma-color-text-secondary, #888); white-space: nowrap; }
+  button.upd { background: #FFD60A; border-color: #FFD60A; color: #3a2e00; font-weight: 600; }
+  .list tr.same td { color: var(--figma-color-text-tertiary, #999); }
+  .soft { color: var(--figma-color-text-tertiary, #999); font-size: 11px; }
+  .sum { border: 1px solid var(--figma-color-border, #e5e5e5); border-radius: 8px; padding: 8px 10px; background: var(--panel); }
+  .sum-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  .sum-h b { font-size: 14px; }
+  .sum-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .st { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; font-size: 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--figma-color-border, #e5e5e5); font-weight: 600; }
+  .st i { font-style: normal; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; color: #fff; text-align: center; line-height: 24px; font-size: 13px; font-weight: 700; }
+  .sum.empty { color: var(--figma-color-text-secondary, #888); text-align: center; }
   .list input { width: auto; margin: 0; }
   .list .done { color: #16a34a; white-space: nowrap; }
   .hidden { display: none !important; }
@@ -91,7 +108,9 @@
       </div>
       <div id="list" class="list"></div>
     </div>
+    <div id="limitTip" class="soft hidden">建議一次不超過 20 筆</div>
     <button id="btnImport" class="primary" disabled>產生 Bug Frame</button>
+    <button id="btnUpdate" class="upd hidden">更新畫布</button>
     <button id="btnCopyLinks" class="hidden">複製新連結（依勾選順序）</button>
   </main>
 
@@ -125,6 +144,7 @@
 
   <footer>
     <div id="msg" class="msg"></div>
+    <div id="statusSum" class="sum empty">選取 Bug Frame 後，顯示各狀態數量</div>
     <div class="row2" id="exportRow">
       <button id="btnCopy" class="copy">複製</button>
       <button id="btnExcel">下載 Excel</button>
@@ -198,10 +218,21 @@
     needFileUrl = !!s.needFileUrl;
     $('fileUrlBox').classList.toggle('hidden', !needFileUrl);
     const n = s.scope.count;
-    const label = s.scope.scope === 'selection' ? '已選 ' + n + ' 條' : '全部 ' + n + ' 條';
-    $('btnExcel').textContent = '下載 Excel（' + label + '）';
-    $('btnCopy').textContent = '複製（' + label + '）';
+    $('btnExcel').textContent = n ? '下載 Excel（' + n + ' 條）' : '下載 Excel';
+    $('btnCopy').textContent = n ? '複製（' + n + ' 條）' : '複製';
     $('btnExcel').disabled = $('btnCopy').disabled = !n;
+    renderStatusSum(n, s.statusCounts || []);
+  }
+
+  // 選取範圍內各解決狀態的數量，例：已完成 2、新成立 1
+  function renderStatusSum(n, counts) {
+    const box = $('statusSum');
+    box.classList.toggle('empty', !n);
+    if (!n) { box.textContent = '選取 Bug Frame 後，顯示各狀態數量'; return; }
+    box.innerHTML = '<div class="sum-h"><b>已選 ' + n + ' 條</b><span class="soft">解決狀態</span></div>' +
+      '<div class="sum-list">' + counts.map((c) =>
+        '<span class="st"><i style="background:' + c[1] + '">' + c[2] + '</i>' + esc(c[0]) + '</span>').join('') + '</div>' +
+      (n > 20 ? '<div class="soft" style="margin-top:6px">建議一次不超過 20 筆</div>' : '');
   }
 
   // ---------- 選項按鈕 ----------
@@ -319,6 +350,7 @@
     $('tabReport').classList.toggle('hidden', name !== 'report');
     $('tabImport').classList.toggle('hidden', name !== 'import');
     $('exportRow').classList.toggle('hidden', name !== 'report');
+    $('statusSum').classList.toggle('hidden', name !== 'report');
     $('tabBtnReport').classList.toggle('on', name === 'report');
     $('tabBtnImport').classList.toggle('on', name === 'import');
     showMsg('');
@@ -327,7 +359,7 @@
   $('tabBtnImport').onclick = () => showTab('import');
 
   // ---------- 從表格匯入 ----------
-  let records = [];   // { date, severity, reporter, ext, desc, devices, status, link, exists, checked }
+  let records = [];   // { date, severity, reporter, ext, desc, devices, status, link, exists, canvas, diff, checked }
   let newLinks = [];
 
   // 解析 CSV／TSV（支援引號內的換行與逗號）
@@ -430,32 +462,78 @@
     }
   }
 
+  // 與 code.js 相同的整理方式，讓表格與畫布的值能直接比對
+  const DEVICE_ALIAS = { '桌機': 'WEB', 'web': 'WEB', 'ios': 'iOS', 'ios mobile': 'iOS', 'android': 'Android', 'ipad': 'iPad' };
+  const normStatus = (s) => { s = String(s || '').trim(); return !s || s === '待處理' ? '新成立' : s; };
+  const normSeverity = (s) => { s = String(s || ''); return s.indexOf('高') >= 0 ? '高' : s.indexOf('中') >= 0 ? '中' : s.indexOf('低') >= 0 ? '低' : s.trim(); };
+  const normDevices = (list) => {
+    const out = [];
+    (list || []).forEach((raw) => { const d = DEVICE_ALIAS[String(raw).toLowerCase()] || DEVICE_ALIAS[raw] || String(raw).trim(); if (d && out.indexOf(d) < 0) out.push(d); });
+    const at = (d) => { const i = OPTIONS.devices.indexOf(d); return i < 0 ? 99 : i; };
+    return out.sort((a, b) => at(a) - at(b));
+  };
+  // 找出表格與畫布不一致的欄位（表格留空的重要程度不算）
+  function diffOf(r) {
+    if (!r.exists || !r.canvas) return null;
+    const d = {};
+    if (normStatus(r.status) !== r.canvas.status) d.status = r.canvas.status;
+    if (r.severity && normSeverity(r.severity) !== r.canvas.severity) d.severity = r.canvas.severity || '-';
+    if (normDevices(r.devices).join('、') !== r.canvas.devices.join('、')) d.devices = r.canvas.devices.join('、') || '-';
+    return Object.keys(d).length ? d : null;
+  }
+  function applyCheck(list) {
+    records.forEach((r, i) => {
+      const c = list[i] || {};
+      r.exists = !!c.exists;
+      r.canvas = c.canvas || null;
+      r.diff = diffOf(r);
+      r.checked = !r.exists || !!r.diff; // 新的、不一致的預設勾選
+    });
+  }
+  // 已在畫布且內容一致：不需要動作，不能勾選
+  const idle = (r) => r.exists && !r.diff;
+
+  function cell(r, key, html, extra) {
+    const was = r.diff && r.diff[key];
+    if (!was) return '<td class="nowrap">' + html + (extra || '') + '</td>';
+    return '<td class="nowrap"><span class="chg">' + html + '</span>' +
+      '<div class="was"><s>' + esc(was) + '</s></div>' + (extra || '') + '</td>';
+  }
+
   function renderList() {
     $('importBox').classList.toggle('hidden', !records.length);
-    const all = records.length && records.every((r) => r.checked);
+    const usable = records.filter((r) => !idle(r));
+    const all = usable.length && usable.every((r) => r.checked);
     $('list').innerHTML = '<table><thead><tr>' +
-      '<th><input type="checkbox" data-all="1"' + (all ? ' checked' : '') + ' /></th>' +
-      '<th>狀態</th><th>裝置</th><th>重要程度</th><th>日期</th><th>回報人/分機</th><th>問題描述</th>' +
+      '<th><input type="checkbox" data-all="1"' + (all ? ' checked' : '') + (usable.length ? '' : ' disabled') + ' /></th>' +
+      '<th>解決狀態</th><th>裝置</th><th>重要程度</th><th>日期</th><th>回報人/分機</th><th>問題描述</th>' +
       '</tr></thead><tbody>' +
-      records.map((r, i) => '<tr class="' + (r.checked ? 'on' : '') + '">' +
-        '<td><input type="checkbox" data-i="' + i + '"' + (r.checked ? ' checked' : '') + ' /></td>' +
-        '<td class="nowrap">' + esc(r.status || '新成立') + (r.exists ? '<div class="done">✓ 已在畫布</div>' : '') + '</td>' +
-        '<td class="nowrap">' + r.devices.map(esc).join('<br>') + '</td>' +
-        '<td class="nowrap">' + esc(r.severity) + '</td>' +
+      records.map((r, i) => '<tr class="' + (r.checked ? 'on' : '') + (idle(r) ? ' same' : '') + (!r.exists ? ' new' : r.diff ? ' upd' : '') + '">' +
+        '<td><input type="checkbox" data-i="' + i + '"' + (r.checked ? ' checked' : '') + (idle(r) ? ' disabled' : '') + ' /></td>' +
+        cell(r, 'status', esc(normStatus(r.status)), idle(r) ? '<div class="done">✓ 已在畫布</div>' : '') +
+        cell(r, 'devices', r.devices.map(esc).join('<br>')) +
+        cell(r, 'severity', esc(r.severity)) +
         '<td class="nowrap">' + esc(r.date) + '</td>' +
         '<td class="nowrap">' + esc(r.reporter + (r.ext ? '/#' + r.ext : '')) + '</td>' +
         '<td class="desc">' + esc(r.desc) + '</td>' +
         '</tr>').join('') +
       '</tbody></table>';
-    const n = records.filter((r) => r.checked).length;
-    $('importCount').textContent = '共 ' + records.length + ' 條，已勾選 ' + n + ' 條';
-    $('btnImport').disabled = !n;
-    $('btnImport').textContent = '產生 Bug Frame（' + n + '）';
+    const toCreate = records.filter((r) => r.checked && !r.exists).length;
+    const toUpdate = records.filter((r) => r.checked && r.exists && r.diff).length;
+    const diffs = records.filter((r) => r.diff).length;
+    $('importCount').textContent = '共 ' + records.length + ' 條' + (diffs ? '，' + diffs + ' 條與畫布不一致' : '') + '，已勾選 ' + (toCreate + toUpdate) + ' 條';
+    $('btnImport').disabled = !toCreate;
+    $('btnImport').textContent = '產生 Bug Frame（' + toCreate + '）';
+    $('btnImport').classList.toggle('hidden', !toCreate && !!diffs);
+    $('btnUpdate').classList.toggle('hidden', !diffs);
+    $('btnUpdate').disabled = !toUpdate;
+    $('btnUpdate').textContent = '更新畫布（' + toUpdate + '）';
+    $('limitTip').classList.toggle('hidden', toCreate + toUpdate <= 20);
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   $('list').onchange = (e) => {
-    if (e.target.dataset.all) records.forEach((r) => (r.checked = e.target.checked));
+    if (e.target.dataset.all) records.forEach((r) => { if (!idle(r)) r.checked = e.target.checked; });
     else if (e.target.dataset.i !== undefined) records[e.target.dataset.i].checked = e.target.checked;
     renderList();
   };
@@ -505,8 +583,7 @@
       }
       records = toRecords(table);
       if (!records.length) throw new Error('沒有讀到資料（需要有「問題描述」）');
-      const exists = await call('check-existing', { links: records.map((r) => r.link) });
-      records.forEach((r, i) => { r.exists = exists[i]; r.checked = !r.exists; });
+      applyCheck(await call('check-existing', { links: records.map((r) => r.link) }));
       newLinks = [];
       $('btnCopyLinks').classList.add('hidden');
       renderList();
@@ -522,7 +599,7 @@
   };
 
   $('btnImport').onclick = async () => {
-    const picked = records.filter((r) => r.checked);
+    const picked = records.filter((r) => r.checked && !r.exists);
     if (!picked.length) return;
     $('btnImport').disabled = true;
     try {
@@ -531,12 +608,33 @@
         desc: r.desc, devices: r.devices, status: r.status,
       })) });
       newLinks = res.links;
-      picked.forEach((r) => { r.exists = true; r.checked = false; });
+      picked.forEach((r) => {
+        r.exists = true; r.checked = false; r.diff = null;
+        r.canvas = { status: normStatus(r.status), severity: normSeverity(r.severity), devices: normDevices(r.devices) };
+      });
       renderList();
       $('btnCopyLinks').classList.toggle('hidden', !newLinks.some(Boolean));
       showMsg('✓ 已產生 ' + picked.length + ' 個', 'ok');
     } catch (err) {
       showMsg('產生失敗：' + err.message, 'err');
+      renderList();
+    }
+  };
+
+  $('btnUpdate').onclick = async () => {
+    const picked = records.filter((r) => r.checked && r.exists && r.diff);
+    if (!picked.length) return;
+    $('btnUpdate').disabled = true;
+    try {
+      const res = await call('update', { rows: picked.map((r) => ({
+        link: r.link, status: r.status, severity: r.severity, devices: r.devices,
+      })) });
+      // 重新讀畫布，確認更新後是否一致
+      applyCheck(await call('check-existing', { links: records.map((r) => r.link) }));
+      renderList();
+      showMsg('✓ 已更新 ' + res.updated + ' 個 Bug 卡', 'ok');
+    } catch (err) {
+      showMsg('更新失敗：' + err.message, 'err');
       renderList();
     }
   };

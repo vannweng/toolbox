@@ -98,10 +98,10 @@
       "id": "bug-reporter",
       "name": "Bug 建立小工具",
       "category": "Figma Plugin",
-      "version": "1.0.0",
-      "updated": "2026-12-15",
+      "version": "1.1.0",
+      "updated": "2026-12-16",
       "summary": "框選設計稿上的問題範圍、填描述，自動包成 Bug 卡，並能匯出 Excel。",
-      "description": "在 Figma 框選有問題的範圍並填寫描述，就會產生一個 Bug Frame；選取 Bug Frame 即可匯出含連結的 Excel。也能反向把 Excel 或 Google Sheets 的 Bug 清單匯入，產生對應的 Bug Frame。",
+      "description": "在 Figma 框選有問題的範圍並填寫描述，就會產生一個 Bug Frame；選取 Bug Frame 即可匯出含連結的 Excel，面板底部還會顯示各解決狀態的數量。也能反向把 Excel 或 Google Sheets 的 Bug 清單匯入，並和畫布上已有的 Bug 卡比對，不一致的可以一鍵更新。",
       "features": [
         {
           "title": "框選即建立",
@@ -113,11 +113,11 @@
         },
         {
           "title": "匯出 Excel",
-          "text": "選取 Bug Frame 匯出含連結的 Excel；沒選取就匯出整頁。也能複製貼進表格。"
+          "text": "選取 Bug Frame 匯出含連結的 Excel，也能複製貼進表格；底部會顯示各解決狀態的數量，例如已完成 2、新成立 1。"
         },
         {
           "title": "表格匯入（反向）",
-          "text": "貼上儲存格或 Google Sheets 連結，勾選要產生的列，一次產生多個 Bug Frame。"
+          "text": "貼上儲存格或 Google Sheets 連結，勾選要產生的列。已在畫布上但狀態、重要程度或裝置不同的，會標出差異，可一鍵更新畫布。"
         }
       ],
       "steps": [
@@ -136,7 +136,8 @@
       ],
       "notes": [
         "不要刪除「Bug 元件」頁，裡面是狀態、裝置、重要程度、日期元件。",
-        "外掛右上角可下載範例 Excel，內含填寫說明與下拉選單。"
+        "外掛右上角可下載範例 Excel，內含填寫說明與下拉選單。",
+        "建議一次選取或匯入不超過 20 筆，數量多時會比較慢。"
       ],
       "thumb": "bug-reporter.png",
       "demo": "bug-reporter.png",
@@ -157,7 +158,18 @@
           "title": "匯出"
         }
       ],
-      "changelog": [],
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-16",
+          "note": "開啟時不再掃描整頁，選取後才計算；新增各解決狀態數量；表格匯入可比對畫布並更新；介面主色改為粉色，視窗加大。"
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-15",
+          "note": "第一版。"
+        }
+      ],
       "pain": "測試時發現問題，截圖、寫描述、整理進表格要來回好幾趟",
       "accent": "#E58BC9",
       "accentRgb": "229,139,201"
