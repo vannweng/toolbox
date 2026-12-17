@@ -271,13 +271,26 @@
         table.x = Math.round(c.x - table.width / 2);
         table.y = Math.round(c.y - table.height / 2);
         figma.currentPage.appendChild(table);
+        try {
+          table.setRelaunchData({ merge: "\u7528\u9019\u500B\u8868\u683C\u7684\u8CC7\u6599\u505A\u8A2D\u8A08\u5EF6\u4F38" });
+        } catch (e) {
+          figma.notify("\u53F3\u5074\u9762\u677F\u6309\u9215\u8A2D\u5B9A\u5931\u6557\uFF1A" + (e && e.message ? e.message : e));
+        }
         figma.currentPage.selection = [table];
         figma.viewport.scrollAndZoomIntoView([table]);
       }
       figma.showUI(__html__, { width: 340, height: 700, themeColors: true });
       (async () => {
         const saved = await figma.clientStorage.getAsync("settings");
-        figma.ui.postMessage({ type: "settings", settings: saved || { fontSize: 14, maxWidth: 480 } });
+        let settings = saved || { fontSize: 14, maxWidth: 480 };
+        if (figma.command === "merge") settings = Object.assign({}, settings, { app: "merge", tab: "canvas" });
+        figma.ui.postMessage({ type: "settings", settings });
+        if (figma.command === "merge") {
+          try {
+            figma.ui.postMessage({ type: "merge-table", data: readTableFromSelection() });
+          } catch (e) {
+          }
+        }
       })();
       figma.ui.onmessage = async (msg) => {
         if (msg.type === "save-settings") {

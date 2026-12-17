@@ -64,6 +64,37 @@
   }
   .btn.sec { background: var(--bg2); color: var(--text); font-weight: 500; }
   .btn:disabled { opacity: .4; cursor: default; }
+  .hidden { display: none !important; }
+  /* ---- W's Toolbox 共用基準（三個小工具一致）：內文 12px；主要／次要按鈕高 32px、圓角 6px；輸入框高 28px；狀態訊息 12px ---- */
+  footer .btn, .custom-form .btn { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 12px; }
+  input:not([type=checkbox]), select { height: 28px; border-radius: 6px; }
+  .status { font-size: 12px !important; }
+  /* 已選裝置：小標籤，點 × 取消 */
+  .picked { display: flex; flex-wrap: wrap; gap: 4px; }
+  .pill { display: inline-flex; align-items: center; gap: 2px; padding: 2px 4px 2px 8px; border-radius: 999px; background: var(--bg2); border: 1px solid var(--border); }
+  .pill button { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; padding: 0 3px; }
+  .pill button:hover { color: var(--text); }
+  .empty { color: var(--muted); }
+  /* 常用組合 */
+  .presets { display: flex; flex-wrap: wrap; gap: 4px; }
+  .preset { display: inline-flex; align-items: center; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; }
+  .preset > button { border: 0; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; padding: 4px 8px; }
+  .preset > button:hover { background: var(--bg2); }
+  .preset.on { border-color: var(--brand); }
+  .preset.on > button:first-child { color: var(--brand); font-weight: 600; }
+  .preset .x { color: var(--muted); padding: 4px 6px; border-left: 1px solid var(--border); }
+  .add-preset { border: 1px dashed var(--border); border-radius: 6px; background: none; color: var(--muted); font: inherit; cursor: pointer; padding: 4px 8px; }
+  .add-preset:hover { color: var(--text); border-color: var(--muted); }
+  .preset-form { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; margin-top: 6px; }
+  .preset-form .btn { padding: 5px 10px; }
+  /* 外觀：收成一行摘要，點開才展開 */
+  .look { margin-top: 14px; border: 1px solid var(--border); border-radius: 8px; }
+  .look summary { display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; list-style: none; font-weight: 600; }
+  .look summary::-webkit-details-marker { display: none; }
+  .look summary::after { content: '▸'; margin-left: auto; color: var(--muted); }
+  .look[open] summary::after { content: '▾'; }
+  .look-sum { color: var(--muted); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .look .opts { padding: 0 10px 10px; }
   .status { font-size: 11px; color: var(--muted); min-height: 16px; }
   .status.err { color: var(--danger); }
 </style>
@@ -76,7 +107,19 @@
 <main>
   <div class="hint">複製原 Frame 並改成裝置尺寸，依 constraints／Auto Layout 重新排版，產出可繼續編輯。</div>
 
-  <h3>外觀</h3>
+  <h3>已選裝置</h3>
+  <div class="picked" id="picked"></div>
+
+  <h3>常用組合</h3>
+  <div class="presets" id="presets"></div>
+  <div class="preset-form hidden" id="presetForm">
+    <input id="presetName" placeholder="組合名稱，例如：手機三台" maxlength="20" />
+    <button class="btn sec" id="presetSave">儲存</button>
+    <button class="btn sec" id="presetCancel">取消</button>
+  </div>
+
+  <details class="look" id="look">
+  <summary><span>外觀</span><span class="look-sum" id="lookSum"></span></summary>
   <div class="opts">
     <label class="chk"><input type="checkbox" id="bezel" /> 加上裝置外框（示意圖）</label>
     <div class="row" id="colorRow"><span>外框顏色</span>
@@ -88,8 +131,9 @@
     <div class="hint" style="margin-top:0">橫向只套用在手機與平板。</div>
     <label class="chk"><input type="checkbox" id="label" /> 顯示機型名稱與尺寸</label>
   </div>
+  </details>
 
-  <h3>裝置</h3>
+  <h3>全部裝置</h3>
   <div id="groups"></div>
 </main>
 
@@ -155,7 +199,7 @@
         row.querySelector('.name').textContent = d.name;
         row.querySelector('input').onchange = (e) => {
           e.target.checked ? sel.add(d.id) : sel.delete(d.id);
-          state.settings.selected = Array.from(sel); save(); renderFooter(); renderGroups();
+          state.settings.selected = Array.from(sel); save(); render();
         };
         const del = row.querySelector('.del');
         if (del) del.onclick = (e) => {
@@ -203,6 +247,76 @@
     $('go').disabled = !hasSource || !n;
   }
 
+  function renderPicked() {
+    const box = $('picked');
+    const list = selectedDevices();
+    if (!list.length) { box.innerHTML = '<span class="empty">尚未勾選裝置，從下方清單或常用組合選擇。</span>'; return; }
+    box.innerHTML = '';
+    for (const d of list) {
+      const p = document.createElement('span');
+      p.className = 'pill';
+      p.innerHTML = '<span></span><button title="取消勾選" aria-label="取消勾選">×</button>';
+      p.firstChild.textContent = d.name;
+      p.querySelector('button').onclick = () => {
+        state.settings.selected = state.settings.selected.filter((id) => id !== d.id);
+        save(); render();
+      };
+      box.appendChild(p);
+    }
+  }
+
+  // 常用組合：把目前勾選的裝置存起來，一鍵切換
+  const sameSet = (a, b) => a.length === b.length && a.every((x) => b.indexOf(x) >= 0);
+  function renderPresets() {
+    const box = $('presets');
+    const presets = state.settings.presets || [];
+    box.innerHTML = '';
+    const ids = allDevices().map((d) => d.id);
+    presets.forEach((p, i) => {
+      const valid = p.ids.filter((id) => ids.indexOf(id) >= 0);
+      const el = document.createElement('span');
+      el.className = 'preset' + (sameSet(valid, state.settings.selected) ? ' on' : '');
+      el.innerHTML = '<button title="套用這個組合"></button><button class="x" title="刪除組合" aria-label="刪除組合">×</button>';
+      el.firstChild.textContent = p.name + '（' + valid.length + '）';
+      el.firstChild.onclick = () => { state.settings.selected = valid.slice(); save(); render(); setStatus('已套用「' + p.name + '」。'); };
+      el.querySelector('.x').onclick = () => {
+        state.settings.presets = presets.filter((_, j) => j !== i);
+        save(); render();
+      };
+      box.appendChild(el);
+    });
+    const add = document.createElement('button');
+    add.className = 'add-preset';
+    add.textContent = '＋ 存成組合';
+    add.disabled = !state.settings.selected.length;
+    add.onclick = () => { $('presetForm').classList.remove('hidden'); $('presetName').focus(); };
+    box.appendChild(add);
+  }
+  function savePreset() {
+    const name = $('presetName').value.trim();
+    if (!name) { $('presetName').focus(); return; }
+    const presets = (state.settings.presets || []).filter((p) => p.name !== name);
+    presets.push({ name: name, ids: state.settings.selected.slice() });
+    state.settings.presets = presets;
+    $('presetName').value = '';
+    $('presetForm').classList.add('hidden');
+    save(); render();
+    setStatus('已存成「' + name + '」。');
+  }
+  $('presetSave').onclick = savePreset;
+  $('presetCancel').onclick = () => { $('presetName').value = ''; $('presetForm').classList.add('hidden'); };
+  $('presetName').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !(e.metaKey || e.ctrlKey)) { e.preventDefault(); savePreset(); }
+    if (e.key === 'Escape') $('presetCancel').click();
+  });
+
+  function renderLookSum() {
+    const s = state.settings;
+    const parts = [s.bezel ? (s.color === 'light' ? '淺色外框' : '深色外框') : '無外框', s.landscape ? '橫向' : '直向'];
+    if (s.label) parts.push('顯示名稱');
+    $('lookSum').textContent = parts.join('・');
+  }
+
   function render() {
     const s = state.settings;
     paintSeg('color', s.color);
@@ -211,6 +325,9 @@
     $('label').checked = s.label;
     $('colorRow').style.opacity = s.bezel ? 1 : 0.4;
     renderGroups();
+    renderPicked();
+    renderPresets();
+    renderLookSum();
     renderFooter();
   }
 

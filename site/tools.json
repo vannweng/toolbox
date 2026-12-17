@@ -29,8 +29,8 @@
       "id": "table-importer",
       "name": "表格與設計延伸",
       "category": "Figma Plugin",
-      "version": "1.0.0",
-      "updated": "2026-12-15",
+      "version": "1.1.0",
+      "updated": "2026-12-17",
       "summary": "把 Excel、CSV、Google Sheets、Notion 的資料變成 Figma 表格，再一鍵填進版型，延伸出多份設計。",
       "description": "從 Excel、CSV、Markdown、Google Sheets 連結、Notion 匯出檔，或直接貼上儲存格，產生可自動調整大小的 Grid 表格（Auto layout）；再用「設計延伸」把每一列資料填進 Component 版型，一次複製出多份設計。",
       "features": [
@@ -63,7 +63,8 @@
       ],
       "notes": [
         "Google Sheets 連結需設為「知道連結的任何人可檢視」；不想公開就改用貼上。",
-        "文字過長會自動換行。"
+        "文字過長會自動換行。",
+        "選到用「插入表格」產生的表格時，右側 Design 面板最下面有「設計延伸」按鈕，會直接開啟並讀入這個表格。"
       ],
       "thumb": "table-importer.png",
       "demo": "table-importer.png",
@@ -89,7 +90,18 @@
           "caption": "選擇「延伸」，設定間距與每行個數後按「執行」，一次複製出多份設計，每份填入一列資料。"
         }
       ],
-      "changelog": [],
+      "changelog": [
+        {
+          "version": "1.1.0",
+          "date": "2026-12-17",
+          "note": "選到插入的表格時，右側面板出現「設計延伸」按鈕，一鍵開啟並讀入該表格；按鈕與輸入框大小和另外兩個工具統一。"
+        },
+        {
+          "version": "1.0.0",
+          "date": "2026-12-15",
+          "note": "第一版：多種來源匯入表格，並可用資料延伸或取代設計版型。"
+        }
+      ],
       "pain": "資料在 Excel、Google Sheets 或 Notion，每次都要手動貼成 Figma 表格",
       "accent": "#4DA3FF",
       "accentRgb": "77,163,255"
@@ -98,8 +110,8 @@
       "id": "bug-reporter",
       "name": "Bug 建立小工具",
       "category": "Figma Plugin",
-      "version": "1.1.1",
-      "updated": "2026-12-16",
+      "version": "1.2.0",
+      "updated": "2026-12-17",
       "summary": "框選設計稿上的問題範圍、填描述，自動包成 Bug 卡，並能匯出 Excel。",
       "description": "在 Figma 框選有問題的範圍並填寫描述，就會產生一個 Bug Frame；選取 Bug Frame 即可匯出含連結的 Excel，面板底部還會顯示各解決狀態的數量。也能和表格雙向同步：把表格的 Bug 清單讀進來，和畫布上已有的 Bug 卡比對，不一致的可以更新畫布，或複製更新後的列貼回表格。",
       "features": [
@@ -137,7 +149,8 @@
       "notes": [
         "不要刪除「Bug 元件」頁，裡面是狀態、裝置、重要程度、日期元件。",
         "外掛右上角可下載範例 Excel，內含填寫說明與下拉選單。",
-        "建議一次選取或匯入不超過 20 筆，數量多時會比較慢。"
+        "建議一次選取或匯入不超過 20 筆，數量多時會比較慢。",
+        "選到 Bug Frame 時，右側 Design 面板最下面有「開啟 Bug 小工具」按鈕，不用再從 Plugins 選單開。舊的 Bug Frame 需先開一次外掛、點選它，才會補上按鈕。"
       ],
       "thumb": "bug-reporter.png",
       "demo": "bug-reporter.png",
@@ -165,6 +178,11 @@
       ],
       "changelog": [
         {
+          "version": "1.2.0",
+          "date": "2026-12-17",
+          "note": "選到 Bug Frame 時，右側面板出現「開啟 Bug 小工具」按鈕；提報頁面板變窄，切到表格同步時自動加寬；按鈕與輸入框大小和另外兩個工具統一。"
+        },
+        {
           "version": "1.1.1",
           "date": "2026-12-16",
           "note": "「表格匯入」更名為「表格同步」；新增「複製更新後的列」，以畫布為準更新表格，貼回時不會清掉原本的內容。"
@@ -188,14 +206,14 @@
       "id": "device-frames",
       "name": "裝置與尺寸",
       "category": "Figma Plugin",
-      "version": "0.1.1",
-      "updated": "2026-12-16",
+      "version": "0.2.0",
+      "updated": "2026-12-17",
       "summary": "選取 Frame，一鍵產生各種裝置尺寸的畫面，可選擇是否加上裝置外框。",
       "description": "選取一個或多個 Frame，依你設好的 constraints（縮放規則）與 Auto Layout（自動排版）重新排版成各種手機、平板、筆電、桌機尺寸，並可加上簡化的向量裝置外框做示意圖。原稿修改後可一鍵同步更新。",
       "features": [
         {
           "title": "多裝置一次產生",
-          "text": "內建 iPhone、Android、iPad、MacBook、Windows 筆電與桌機螢幕常用尺寸，也可自訂。"
+          "text": "內建 iPhone、Android、iPad、MacBook、Windows 筆電與桌機螢幕常用尺寸，也可自訂。已選的裝置會顯示在最上方，點一下 × 就能取消。"
         },
         {
           "title": "外框可選",
@@ -203,7 +221,11 @@
         },
         {
           "title": "原稿修改後重新同步",
-          "text": "選取預覽畫板，按「重新同步選取的預覽」即可原地更新。"
+          "text": "選取裝置預覽，右側 Design 面板會出現「重新同步預覽」按鈕，一鍵就地更新，不用開外掛。"
+        },
+        {
+          "title": "常用組合",
+          "text": "把目前勾選的裝置存成組合，例如「手機三台」，下次一鍵套用。"
         }
       ],
       "steps": [
@@ -217,7 +239,7 @@
         },
         {
           "title": "產生並同步",
-          "text": "按「產生」，結果會放在原 Frame 右側的「裝置預覽」畫板；原稿改了再按「重新同步」。"
+          "text": "按「產生」，結果會放在原 Frame 右側的「裝置預覽」畫板；原稿改了，選取預覽後按右側面板的「重新同步預覽」。"
         }
       ],
       "notes": [
@@ -244,6 +266,11 @@
         }
       ],
       "changelog": [
+        {
+          "version": "0.2.0",
+          "date": "2026-12-17",
+          "note": "已選裝置顯示在最上方；新增常用組合；外觀設定收成一行；選到裝置預覽時，右側面板可一鍵重新同步。"
+        },
         {
           "version": "0.1.1",
           "date": "2026-12-16",

@@ -15,5 +15,12 @@
       "https://*.googleusercontent.com"
     ],
     "reasoning": "讀取使用者貼上的 Google Sheets 連結，在畫布上產生 Bug Frame。"
-  }
+  },
+  "relaunchButtons": [
+    {
+      "command": "open",
+      "name": "開啟 Bug 小工具",
+      "multipleSelection": true
+    }
+  ]
 }

@@ -111,6 +111,9 @@ body.merge .step{display:flex}
 #mOpts{gap:8px}
 #mOpts label{min-width:0}
 #mOpts input{width:100%}
+/* ---- W's Toolbox 共用基準（三個小工具一致）：內文 12px；主要／次要按鈕高 32px、圓角 6px；輸入框高 28px；狀態訊息 12px ---- */
+#go{height:32px}
+#msg{font-size:12px}
 kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 </style></head><body>
 <div class="main">
@@ -727,9 +730,10 @@ function syncMerge(){                                  // tell the plugin which 
   }
   updateGo();
 }
+function goLabel(s){ txt('go', s); }
 function updateGo(){
-  if(app!=='merge'){ txt('go',T.go); $('go').disabled = current<0; return; }
-  txt('go',M.go);
+  if(app!=='merge'){ goLabel(T.go); $('go').disabled = current<0; return; }
+  goLabel(M.go);
   var d=mergeData(), m=mmode(), ok=false, html='';
   $('mOptsWrap').style.display = m==='extend' ? 'block' : 'none';
   $('mExtL').className = m==='extend'?'on':''; $('mRepL').className = m==='replace'?'on':'';

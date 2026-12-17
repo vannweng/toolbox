@@ -364,6 +364,8 @@ async function buildBoard(source, devices, s, onProgress) {
   }
 
   board.setPluginData(DATA_KEY, JSON.stringify({ sourceId: source.id, devices: devices, settings: s }));
+  // 選到這組預覽時，右側面板會出現「重新同步預覽」按鈕，不用開外掛
+  board.setRelaunchData({ sync: '依原始 Frame 重新產生這組預覽' });
   return { board, errors, missing };
 }
 
@@ -393,6 +395,15 @@ function postSelection() {
   });
 }
 
+// ---------- 訊息 ----------
+// 有開面板就送到面板；從快速動作或右側面板按鈕執行時沒有面板，改用 Figma 通知
+let uiOpen = false;
+let lastNote = '';   // 沒開面板時，結束時用 closePlugin 顯示這句
+function tell(type, text) {
+  if (uiOpen) figma.ui.postMessage({ type: type, text: text });
+  else if (type !== 'progress') lastNote = text;
+}
+
 // ---------- 動作 ----------
 function placeBoard(board, source) {
   const bb = source.absoluteBoundingBox || { x: source.x, y: source.y, width: source.width };
@@ -407,25 +418,25 @@ function report(results) {
   let text = '完成，產生 ' + results.length + ' 組裝置預覽。';
   if (missing) text += ' 有 ' + missing + ' 個文字圖層缺字型，可能無法正確縮放。';
   if (errs.length) {
-    figma.ui.postMessage({ type: 'error', text: text + ' 失敗：' + errs.join('；') });
+    tell('error', text + ' 失敗：' + errs.join('；'));
   } else {
-    figma.ui.postMessage({ type: 'done', text: text });
-    figma.notify(text);
+    tell('done', text);
+    if (uiOpen) figma.notify(text);
   }
 }
 
 async function generate(msg) {
   const sources = validSources();
   if (!sources.length) {
-    figma.ui.postMessage({ type: 'error', text: '請先選取一個 Frame、Component 或 Instance。' });
+    tell('error', '請先選取一個 Frame、Component 或 Instance。');
     return;
   }
   const devices = msg.devices;
   if (!devices.length) {
-    figma.ui.postMessage({ type: 'error', text: '請至少勾選一台裝置。' });
+    tell('error', '請至少勾選一台裝置。');
     return;
   }
-  const progress = (text) => figma.ui.postMessage({ type: 'progress', text: text });
+  const progress = (text) => tell('progress', text);
   const results = [];
   const boards = [];
   for (const src of sources) {
@@ -443,16 +454,16 @@ async function sync() {
   const sel = figma.currentPage.selection;
   const old = sel.length === 1 ? findBoard(sel[0]) : null;
   if (!old) {
-    figma.ui.postMessage({ type: 'error', text: '請選取一組已產生的裝置預覽。' });
+    tell('error', '請選取一組已產生的裝置預覽。');
     return;
   }
   const data = JSON.parse(old.getPluginData(DATA_KEY));
   const source = await figma.getNodeByIdAsync(data.sourceId);
   if (!source || source.removed) {
-    figma.ui.postMessage({ type: 'error', text: '找不到原始 Frame，可能已被刪除。' });
+    tell('error', '找不到原始 Frame，可能已被刪除。');
     return;
   }
-  const progress = (text) => figma.ui.postMessage({ type: 'progress', text: text });
+  const progress = (text) => tell('progress', text);
   const r = await buildBoard(source, data.devices, data.settings, progress);
   const parent = old.parent;
   const idx = parent.children.indexOf(old);
@@ -465,13 +476,36 @@ async function sync() {
 }
 
 // ---------- 啟動 ----------
-figma.showUI(__html__, { width: 360, height: 640, themeColors: true });
+async function loadSaved() {
+  const settings = Object.assign({}, DEFAULT_SETTINGS, (await figma.clientStorage.getAsync('settings')) || {});
+  const customDevices = (await figma.clientStorage.getAsync('customDevices')) || [];
+  return { settings, customDevices };
+}
+
+// 不開面板直接執行：選到裝置預覽時，右側面板的「重新同步預覽」按鈕
+async function runHeadless() {
+  const busy = figma.notify('重新同步中…', { timeout: Infinity });
+  try {
+    await sync();
+  } catch (e) {
+    lastNote = '發生錯誤：' + (e && e.message ? e.message : e);
+  }
+  busy.cancel();
+  figma.closePlugin(lastNote || undefined);
+}
+
+if (figma.command === 'sync') {
+  runHeadless();
+} else {
+  uiOpen = true;
+  figma.showUI(__html__, { width: 360, height: 640, themeColors: true });
+  figma.on('selectionchange', postSelection);
+}
 
 figma.ui.onmessage = async (msg) => {
   try {
     if (msg.type === 'ready') {
-      const settings = Object.assign({}, DEFAULT_SETTINGS, (await figma.clientStorage.getAsync('settings')) || {});
-      const customDevices = (await figma.clientStorage.getAsync('customDevices')) || [];
+      const { settings, customDevices } = await loadSaved();
       figma.ui.postMessage({ type: 'init', groups: GROUPS, devices: DEVICES, customKinds: CUSTOM_KINDS, settings, customDevices });
       postSelection();
     } else if (msg.type === 'save') {
@@ -483,8 +517,6 @@ figma.ui.onmessage = async (msg) => {
       await sync();
     }
   } catch (e) {
-    figma.ui.postMessage({ type: 'error', text: '發生錯誤：' + (e && e.message ? e.message : e) });
+    tell('error', '發生錯誤：' + (e && e.message ? e.message : e));
   }
 };
-
-figma.on('selectionchange', postSelection);

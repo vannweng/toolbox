@@ -3,7 +3,9 @@
 //   Bug 卡放在最上方；選到畫面裡的元件時，會以整個畫面為單位
 // - 匯出：讀取 Bug 卡上的文字（以畫布為準），連結指向 Bug Frame
 
-figma.showUI(__html__, { width: 600, height: 780, themeColors: true });
+// 提報分頁用窄面板，少擋畫布；切到表格同步時由面板通知加寬
+var UI_SIZE = { report: [420, 780], sync: [600, 780] };
+figma.showUI(__html__, { width: UI_SIZE.report[0], height: UI_SIZE.report[1], themeColors: true });
 
 var CARD_W = 1600;  // Bug 卡寬度（最小字級 30px）
 var PAD = 80;       // Bug Frame 內距
@@ -462,6 +464,17 @@ async function buildCard(v, fonts) {
 
 // ---------- Bug Frame ----------
 
+// 選到 Bug Frame 時，右側面板會出現「開啟 Bug 小工具」按鈕，一鍵開啟並看到狀態數量
+function markRelaunch(bug) {
+  try {
+    if (bug.getRelaunchData && bug.getRelaunchData().open) return; // 已經有了
+    bug.setRelaunchData({ open: '匯出 Excel、看狀態數量或同步表格' });
+  } catch (e) {
+    // 不影響主要功能，但只提醒一次，方便確認右側面板按鈕為什麼沒出現
+    if (!markRelaunch.warned) { markRelaunch.warned = true; figma.notify('右側面板按鈕設定失敗：' + (e && e.message ? e.message : e)); }
+  }
+}
+
 // 選取的東西一律換成最上層的物件（選到畫面裡的元件，就算整個畫面）
 function topLevelSelection() {
   var list = [];
@@ -530,6 +543,7 @@ async function createBug(v) {
 
   bug.setPluginData('bugFrame', '1');
   bug.setPluginData('bugFlow', v.flow);
+  markRelaunch(bug);
 
   figma.currentPage.selection = [bug];
   figma.viewport.scrollAndZoomIntoView([bug]);
@@ -653,6 +667,7 @@ async function updateRows(rows) {
     if (r.severity) await setTag(card, 'severity', normalizeSeverity(r.severity), fonts);
     await setDevices(card, normalizeDevices(r.devices), fonts);
     card.strokes = solid(statusColor(status));
+    markRelaunch(b);
     touched.push(b);
     done++;
   }
@@ -709,6 +724,7 @@ async function importRows(rows) {
     rowH = Math.max(rowH, bug.height);
 
     bug.setPluginData('bugFrame', '1');
+    markRelaunch(bug);
     created.push(bug);
   }
   if (created.length) {
@@ -786,6 +802,7 @@ function exportRows() {
     var vp = card.findOne(function (n) { return n.name === 'severity-pill'; });
     if (vp && vp.type !== 'INSTANCE') vp.fills = solid(severityColor(r.severity)); // 舊版卡片
     b.name = bugTitle(r.date, r.reporter, r.desc);
+    markRelaunch(b); // 舊的 Bug Frame 匯出一次後也會有右側面板按鈕
     return r;
   });
   return { rows: rows, fileName: figma.root.name };
@@ -795,6 +812,8 @@ function exportRows() {
 
 function pushState() {
   var s = bugsInScope();
+  // 舊版建立的 Bug Frame：在面板開著時選到，就補上右側面板的按鈕
+  s.bugs.forEach(markRelaunch);
   figma.ui.postMessage({
     type: 'state',
     selection: topLevelSelection().map(function (n) { return { name: n.name }; }),
@@ -869,6 +888,11 @@ figma.ui.onmessage = async function (msg) {
         if (!getFileKey()) throw new Error('NEED_FILE_URL');
         data = exportRows();
         break;
+      case 'resize': {
+        var sz = UI_SIZE[msg.tab] || UI_SIZE.report;
+        figma.ui.resize(sz[0], sz[1]);
+        break;
+      }
       case 'notify':
         figma.notify(msg.text, { error: !!msg.error });
         break;

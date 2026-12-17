@@ -19,7 +19,7 @@ copy_plain() {  # 單純的外掛資料夾：manifest + code.js + ui.html + READ
 rm -rf "$OUT/table-importer"; mkdir -p "$OUT/table-importer/dist"
 cp "$SRC/figma-table-importer/manifest.json" "$OUT/table-importer/"
 cp "$SRC/figma-table-importer/dist/code.js" "$SRC/figma-table-importer/dist/ui.html" "$OUT/table-importer/dist/"
-cp "$SRC/Table Importer/README.txt" "$OUT/table-importer/README.txt"
+cp "$SRC/figma-table-importer/INSTALL.txt" "$OUT/table-importer/README.txt"
 echo "✔ table-importer"
 
 copy_plain bug-reporter bug-reporter

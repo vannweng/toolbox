@@ -6,7 +6,7 @@
   :root { --ac: #E58BC9; --ac-bg: #fbe8f5; --ac-ink: #7a2a62; --on-ac: #3d0f30; --panel: var(--figma-color-bg-secondary, #f4f5f9); --card: var(--figma-color-bg, #fff); }
   * { box-sizing: border-box; }
   body {
-    margin: 0; font: 13px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
+    margin: 0; font: 12px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", sans-serif;
     color: var(--figma-color-text, #222); background: var(--figma-color-bg, #fff);
     display: flex; flex-direction: column; height: 100vh;
   }
@@ -86,6 +86,11 @@
   .list input { width: auto; margin: 0; }
   .list .done { color: #16a34a; white-space: nowrap; }
   .hidden { display: none !important; }
+  /* ---- W's Toolbox 共用基準（三個小工具一致）：內文 12px；主要／次要按鈕高 32px、圓角 6px；輸入框高 28px；狀態訊息 12px ---- */
+  #btnCreate, #btnRead, #btnRepaste, #btnImport, #btnUpdate, #btnCopyBack, #btnCopyLinks, #btnCopy, #btnExcel, #btnFileUrl { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 12px; }
+  input:not([type=checkbox]) { height: 28px; border-radius: 6px; }
+  textarea { border-radius: 6px; }
+  .msg { font-size: 12px; }
 </style>
 </head>
 <body>
@@ -349,6 +354,7 @@
 
   // ---------- 分頁 ----------
   function showTab(name) {
+    call('resize', { tab: name === 'import' ? 'sync' : 'report' }).catch(() => {});
     $('tabReport').classList.toggle('hidden', name !== 'report');
     $('tabImport').classList.toggle('hidden', name !== 'import');
     $('exportRow').classList.toggle('hidden', name !== 'report');
