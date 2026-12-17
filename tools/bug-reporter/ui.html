@@ -42,21 +42,26 @@
   .num { flex: none; width: 22px; height: 22px; border-radius: 50%; background: var(--ac); color: var(--on-ac); font-weight: 700; text-align: center; line-height: 22px; font-size: 11px; }
   .step .grow { flex: 1; min-width: 0; }
   .ttl { font-weight: 600; }
-  .sub { font-size: 11px; color: var(--figma-color-text-secondary, #888); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sub { font-size: 11px; color: var(--figma-color-text-secondary, #666); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .ico { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #16a34a; color: #fff; text-align: center; line-height: 20px; font-size: 12px; font-weight: 700; }
   .ico.warn { background: #d97706; }
+  .ico.info { background: #6b7280; }
   .me { display: flex; gap: 6px; align-items: center; color: var(--figma-color-text-secondary, #666); }
   .grow2 { flex: 1; min-width: 0; }
   .me input { width: auto; flex: 1; min-width: 0; }
+  .msg:empty { display: none; }
   .msg { min-height: 18px; color: var(--figma-color-text-secondary, #666); white-space: pre-wrap; }
   .msg.err { color: #dc2626; }
   .msg.ok { color: #16a34a; }
+  .soft.ok { color: #15803d; }
+  .soft.err { color: #dc2626; }
   .row2 { display: flex; gap: 6px; }
   .row2 button { flex: 1; }
-  .tip { color: var(--figma-color-text-tertiary, #999); font-size: 11px; margin-top: 4px; }
+  .tip { color: var(--figma-color-text-secondary, #666); font-size: 11px; margin-top: 4px; }
   .tabs { display: flex; border-bottom: 1px solid var(--figma-color-border, #e5e5e5); background: var(--card); }
   .tabs button { flex: 1; border: none; border-radius: 0; background: none; padding: 10px; color: var(--figma-color-text-secondary, #666); }
-  .tabs button.sample { flex: none; font-size: 11px; color: var(--figma-color-text-tertiary, #aaa); padding: 10px 12px; }
+  .tabs button.sample { flex: none; font-size: 11px; color: #8a8a8a; padding: 10px 12px; }
+  .figma-dark .tabs button.sample { color: #a0a0a0; }
   .tabs button.on { color: var(--figma-color-text, #222); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ac); }
   .list { background: var(--card); border: 1px solid var(--figma-color-border, #e5e5e5); border-radius: 6px; max-height: calc(100vh - 360px); min-height: 200px; overflow: auto; }
   .list table { border-collapse: collapse; width: 100%; font-size: 12px; }
@@ -72,17 +77,17 @@
   /* 與畫布不一致：表格的新值用亮黃字標出，下方小字（刪除線）是畫布上原本的值 */
   .list .chg { color: #a16207; font-weight: 700; }
   .figma-dark .list .chg { color: #FFE14D; }
-  .list .was { margin-top: 2px; font-size: 11px; color: var(--figma-color-text-secondary, #888); white-space: nowrap; }
+  .list .was { margin-top: 2px; font-size: 11px; color: var(--figma-color-text-secondary, #666); white-space: nowrap; }
   button.upd { background: #FFD60A; border-color: #FFD60A; color: #3a2e00; font-weight: 600; }
-  .list tr.same td { color: var(--figma-color-text-tertiary, #999); }
-  .soft { color: var(--figma-color-text-tertiary, #999); font-size: 11px; }
+  .list tr.same td { color: var(--figma-color-text-secondary, #767676); }
+  .soft { color: var(--figma-color-text-secondary, #666); font-size: 11px; }
   .sum { border: 1px solid var(--figma-color-border, #e5e5e5); border-radius: 8px; padding: 8px 10px; background: var(--panel); }
   .sum-h { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
   .sum-h b { font-size: 14px; }
   .sum-list { display: flex; flex-wrap: wrap; gap: 6px; }
   .st { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 4px; font-size: 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--figma-color-border, #e5e5e5); font-weight: 600; }
   .st i { font-style: normal; min-width: 24px; height: 24px; padding: 0 7px; border-radius: 999px; color: #fff; text-align: center; line-height: 24px; font-size: 13px; font-weight: 700; }
-  .sum.empty { color: var(--figma-color-text-secondary, #888); text-align: center; }
+  .sum.empty { color: var(--figma-color-text-secondary, #666); text-align: center; }
   .list input { width: auto; margin: 0; }
   .list .done { color: #16a34a; white-space: nowrap; }
   .hidden { display: none !important; }
@@ -94,7 +99,7 @@
 </style>
 </head>
 <body>
-  <div class="tabs"><button id="tabBtnReport" class="on">提報</button><button id="tabBtnImport">表格同步</button><button id="btnSample" class="sample" title="下載範例 Excel（含填寫說明）">範例 Excel</button></div>
+  <div class="tabs"><button id="tabBtnReport" class="on">提報</button><button id="tabBtnImport">表格同步</button><button id="btnSample" class="sample" title="下載範例 Excel（含填寫說明）">範例 Excel ↓</button></div>
 
   <main id="tabImport" class="hidden">
     <div class="seg" id="srcMode">
@@ -114,10 +119,10 @@
       <div id="list" class="list"></div>
     </div>
     <div id="limitTip" class="soft hidden">建議一次不超過 20 筆</div>
-    <button id="btnImport" class="primary" disabled>產生 Bug Frame</button>
+    <button id="btnImport" class="primary hidden" disabled>產生 Bug Frame</button>
     <button id="btnUpdate" class="upd hidden">更新畫布</button>
     <button id="btnCopyBack" class="hidden">複製更新後的列</button>
-    <div id="syncTip" class="soft hidden">「更新畫布」以表格為準；「複製更新後的列」以畫布為準，貼回表格時請對準原本選取的第一格，其他格子不會被動到。</div>
+    <div id="syncTip" class="soft hidden">貼回表格時，請對準原本選取的第一格；其他格子不會被動到。</div>
     <button id="btnCopyLinks" class="hidden">複製新連結（依勾選順序）</button>
   </main>
 
@@ -146,11 +151,13 @@
       <div><h2>重要程度</h2><div class="chips" data-f="severity"></div></div>
     </div>
 
-    <button id="btnCreate" class="primary">建立 Bug 單</button>
+    <button id="btnCreate" class="primary" disabled>建立 Bug 單</button>
+    <div id="createHint" class="soft"></div>
   </main>
 
   <footer>
     <div id="msg" class="msg"></div>
+    <h2 style="margin:0">匯出</h2>
     <div id="statusSum" class="sum empty">選取 Bug Frame 後，顯示各狀態數量</div>
     <div class="row2" id="exportRow">
       <button id="btnCopy" class="copy">複製</button>
@@ -172,6 +179,7 @@
   ];
   const picked = { devices: ['WEB'], severity: '中' };
   let selCount = 0;
+  let selOk = false; // 步驟①：選的是設計稿（不是已建立的 Bug Frame）
   let needFileUrl = false;
 
   const $ = (id) => document.getElementById(id);
@@ -210,7 +218,13 @@
   function renderState(s) {
     selCount = s.selection.length;
     const el = $('target');
-    if (selCount) {
+    if (s.scope.count) {
+      // 選到的是已建立的 Bug Frame：這個選取是給匯出用的，不是新的框選範圍
+      el.textContent = '已選 ' + s.scope.count + ' 條 Bug（用於匯出）；要建新單請改選設計稿';
+      el.className = 'sub';
+      $('targetIcon').textContent = 'i';
+      $('targetIcon').className = 'ico info';
+    } else if (selCount) {
       const names = s.selection.slice(0, 3).map((x) => x.name).join('、') + (selCount > 3 ? '…' : '');
       el.textContent = '已選 ' + selCount + ' 個：' + names;
       el.className = 'sub';
@@ -222,6 +236,8 @@
       $('targetIcon').textContent = '!';
       $('targetIcon').className = 'ico warn';
     }
+    selOk = selCount > 0 && !s.scope.count;
+    refreshCreate();
     needFileUrl = !!s.needFileUrl;
     $('fileUrlBox').classList.toggle('hidden', !needFileUrl);
     const n = s.scope.count;
@@ -261,6 +277,24 @@
       saveSettings();
     };
   });
+  // 建立 Bug 單：①框選範圍 ②描述與回報人 ③至少一個裝置，都完成才亮起，並列出還差什麼
+  function refreshCreate() {
+    const miss = [];
+    if (!selOk) miss.push('①框選範圍');
+    if (!$('desc').value.trim()) miss.push('②問題描述');
+    if (!$('reporter').value.trim()) miss.push('②回報人');
+    if (!picked.devices.length) miss.push('③裝置');
+    $('btnCreate').disabled = miss.length > 0;
+    $('createHint').className = 'soft';
+    $('createHint').textContent = miss.length ? '還差：' + miss.join('、') : '';
+  }
+  // 建立結果直接顯示在按鈕下方（離操作最近）；之後一輸入就恢復成「還差什麼」
+  function createNote(text, kind) {
+    $('createHint').textContent = text;
+    $('createHint').className = 'soft ' + kind;
+  }
+  ['desc', 'reporter'].forEach((id) => $(id).addEventListener('input', refreshCreate));
+
   function renderChips() {
     document.querySelectorAll('.chips[data-f]').forEach((box) => {
       const f = box.dataset.f;
@@ -269,6 +303,7 @@
         b.classList.toggle('on', on);
       });
     });
+    refreshCreate();
   }
 
   // ---------- 設定（記住回報人與上次選項） ----------
@@ -299,9 +334,10 @@
         },
       });
       $('desc').value = '';
+      refreshCreate();
       $('desc').focus();
-      showMsg('✓ 已建立', 'ok');
-    } catch (err) { showMsg('建立失敗：' + err.message, 'err'); }
+      createNote('✓ 已建立', 'ok');
+    } catch (err) { createNote('建立失敗：' + err.message, 'err'); }
   }
   $('btnCreate').onclick = create;
 
@@ -560,7 +596,7 @@
     $('importCount').textContent = '共 ' + records.length + ' 條' + (diffs ? '，' + diffs + ' 條與畫布不一致' : '') + '，已勾選 ' + (toCreate + toUpdate) + ' 條';
     $('btnImport').disabled = !toCreate;
     $('btnImport').textContent = '產生 Bug Frame（' + toCreate + '）';
-    $('btnImport').classList.toggle('hidden', !toCreate && !!diffs);
+    $('btnImport').classList.toggle('hidden', !records.length || (!toCreate && !!diffs));
     $('btnUpdate').classList.toggle('hidden', !diffs);
     $('btnUpdate').disabled = !toUpdate;
     $('btnUpdate').textContent = '更新畫布・以表格為準（' + toUpdate + '）';
@@ -568,7 +604,7 @@
     $('btnCopyBack').classList.toggle('hidden', !diffs || !canBack);
     $('btnCopyBack').disabled = !toUpdate;
     $('btnCopyBack').textContent = '複製更新後的列・以畫布為準（' + toUpdate + '）';
-    $('syncTip').classList.toggle('hidden', !diffs);
+    $('syncTip').classList.toggle('hidden', !diffs || !canBack);
     $('limitTip').classList.toggle('hidden', toCreate + toUpdate <= 20);
   }
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -912,6 +948,7 @@
       if (s.picked.severity) picked.severity = s.picked.severity;
     }
     renderChips();
+    refreshCreate();
     (s.reporter ? $('desc') : $('reporter')).focus();
   })();
 </script>

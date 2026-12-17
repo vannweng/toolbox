@@ -29,7 +29,7 @@
       "id": "table-importer",
       "name": "表格與設計延伸",
       "category": "Figma Plugin",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "updated": "2026-12-17",
       "summary": "把 Excel、CSV、Google Sheets、Notion 的資料變成 Figma 表格，再一鍵填進版型，延伸出多份設計。",
       "description": "從 Excel、CSV、Markdown、Google Sheets 連結、Notion 匯出檔，或直接貼上儲存格，產生可自動調整大小的 Grid 表格（Auto layout）；再用「設計延伸」把每一列資料填進 Component 版型，一次複製出多份設計。",
@@ -87,10 +87,15 @@
         {
           "file": "table-step4-extend.png",
           "title": "一鍵延伸",
-          "caption": "選擇「延伸」，設定間距與每行個數後按「執行」，一次複製出多份設計，每份填入一列資料。"
+          "caption": "選擇「延伸」，設定間距與每行個數後按「延伸出 N 份」，一次複製出多份設計，每份填入一列資料。"
         }
       ],
       "changelog": [
+        {
+          "version": "1.2.0",
+          "date": "2026-12-17",
+          "note": "主按鈕會寫出實際動作（例如「延伸出 3 份」「取代 2 個」），取代完成後提示可還原；插入表格預覽 15 列、設計延伸預覽 8 列，視窗高度隨分頁調整；字體與欄寬收成「表格樣式」；插入成功後可直接進入設計延伸；說明圖示改為標準 i 圖示；藍色文字對比更清楚。"
+        },
         {
           "version": "1.1.1",
           "date": "2026-12-17",
@@ -115,7 +120,7 @@
       "id": "bug-reporter",
       "name": "Bug 建立小工具",
       "category": "Figma Plugin",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "updated": "2026-12-17",
       "summary": "框選設計稿上的問題範圍、填描述，自動包成 Bug 卡，並能匯出 Excel。",
       "description": "在 Figma 框選有問題的範圍並填寫描述，就會產生一個 Bug Frame；選取 Bug Frame 即可匯出含連結的 Excel，面板底部還會顯示各解決狀態的數量。也能和表格雙向同步：把表格的 Bug 清單讀進來，和畫布上已有的 Bug 卡比對，不一致的可以更新畫布，或複製更新後的列貼回表格。",
@@ -167,7 +172,7 @@
         },
         {
           "file": "bug-reporter-result.png",
-          "caption": "填寫描述、選擇裝置與重要程度，按「建立 Bug 單」，設計稿旁就會產生 Bug 卡。",
+          "caption": "填寫描述、選擇裝置與重要程度；三個步驟都完成，「建立 Bug 單」才會亮起，按下後設計稿旁就會產生 Bug 卡。",
           "title": "建立"
         },
         {
@@ -182,6 +187,11 @@
         }
       ],
       "changelog": [
+        {
+          "version": "1.3.0",
+          "date": "2026-12-17",
+          "note": "「建立 Bug 單」要三個步驟都完成才會亮起，並在按鈕下方列出還差什麼；選到已建立的 Bug Frame 時，步驟一改顯示「用於匯出」；表格同步在讀入資料前不顯示主按鈕；匯出區加上標題；說明文字加深，對比更清楚。"
+        },
         {
           "version": "1.2.0",
           "date": "2026-12-17",

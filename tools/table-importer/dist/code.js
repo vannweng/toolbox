@@ -279,7 +279,7 @@
         figma.currentPage.selection = [table];
         figma.viewport.scrollAndZoomIntoView([table]);
       }
-      figma.showUI(__html__, { width: 340, height: 700, themeColors: true });
+      figma.showUI(__html__, { width: 340, height: 720, themeColors: true });
       (async () => {
         const saved = await figma.clientStorage.getAsync("settings");
         let settings = saved || { fontSize: 14, maxWidth: 480 };
@@ -293,6 +293,10 @@
         }
       })();
       figma.ui.onmessage = async (msg) => {
+        if (msg.type === "resize") {
+          figma.ui.resize(340, msg.height);
+          return;
+        }
         if (msg.type === "save-settings") {
           await figma.clientStorage.setAsync("settings", msg.settings);
         } else if (msg.type === "fetch") {

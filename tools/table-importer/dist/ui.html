@@ -1,12 +1,12 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
-:root{--blue:#0D99FF;--blue-bg:#E5F4FF;--text:#1E1E1E;--sub:#6B6B6B;--line:#E6E6E6;--bg:#fff;--soft:#F5F5F5;--ok:#14AE5C}
-@media (prefers-color-scheme:dark){:root{--blue-bg:#0b2a40;--text:#f2f2f2;--sub:#a0a0a0;--line:#3a3a3a;--bg:#2c2c2c;--soft:#383838}}
+:root{--blue:#0D99FF;--blue-bg:#E5F4FF;--text:#1E1E1E;--sub:#6B6B6B;--line:#E6E6E6;--bg:#fff;--soft:#F5F5F5;--ok:#14AE5C;--ink:#0A68B8}
+@media (prefers-color-scheme:dark){:root{--blue-bg:#0b2a40;--text:#f2f2f2;--sub:#a0a0a0;--line:#3a3a3a;--bg:#2c2c2c;--soft:#383838;--ink:#0D99FF}}
 *{box-sizing:border-box}
 html,body{height:100%}
-body{margin:0;padding:12px 16px 16px;font:12px/1.5 Inter,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column}
-.main{flex:1;overflow:auto}
+body{margin:0;padding:12px 16px 16px;font:12px/1.5 Inter,-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow-y:auto;overflow-x:hidden}
+.main{flex:1;overflow-x:hidden;overflow-y:auto;min-height:260px}
 
 /* tabs */
 .tabs{display:flex;background:var(--soft);border-radius:8px;padding:2px;gap:2px}
@@ -19,7 +19,7 @@ body{margin:0;padding:12px 16px 16px;font:12px/1.5 Inter,-apple-system,"PingFang
 .box{border:1.5px dashed var(--line);border-radius:8px;height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:0 12px;transition:.15s}
 #drop{cursor:pointer}
 #drop:hover,#drop.over{border-color:var(--blue);background:var(--blue-bg)}
-.box b{color:var(--blue);font-weight:600;font-size:13px}
+.box b{color:var(--ink);font-weight:600;font-size:13px}
 .box small{color:var(--sub)}
 #pasteBox,#pasteBox:focus{width:100%;height:100%;resize:none;font:inherit;color:transparent;caret-color:transparent;background:transparent !important;cursor:pointer;outline:none;box-shadow:none;position:absolute;inset:0;border:0;border-radius:8px;padding:0;margin:0}
 .pasteWrap:hover .box{border-color:var(--blue)}
@@ -37,7 +37,7 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .btn:disabled{opacity:.4;cursor:default}
 
 /* result */
-#result{display:none;margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:10px}
+#result{display:none;margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 .sum{display:flex;align-items:center;gap:6px;font-weight:600}
 .sum .ck{color:var(--ok)}
 .sum .meta{color:var(--sub);font-weight:400;margin-left:auto;white-space:nowrap}
@@ -46,13 +46,13 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .pv{margin-top:8px;overflow-x:auto;border:1px solid var(--line);border-radius:4px}
 .pv table{border-collapse:collapse;font-size:11px;min-width:100%}
 .pv td{border:1px solid var(--line);padding:3px 6px;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pv tr:first-child td{background:var(--blue-bg);color:var(--blue);font-weight:600}
+.pv tr:first-child td{background:var(--blue-bg);color:var(--ink);font-weight:600}
 .pv tr:first-child td,.pv td:first-child{border-top:0}
 .pv .more{color:var(--sub);text-align:center}
 .warn{color:#B86200;margin-top:6px}
 
 /* footer */
-.foot{padding-top:12px}
+.foot{padding-top:12px;flex:none}
 .row{display:flex;gap:12px}
 .row label{flex:1;display:flex;flex-direction:column;gap:4px;color:var(--sub)}
 #go{margin-top:12px;width:100%;height:32px}
@@ -62,9 +62,10 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 .appbar{display:flex;position:relative;border-bottom:1px solid var(--line);margin-bottom:10px}
 .appbar a{flex:1;text-align:center;padding:2px 0 7px;cursor:pointer;color:var(--sub);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
 .appbar a.on{color:var(--text);font-weight:600;border-color:var(--blue)}
-#infoBtn{display:none;position:absolute;right:0;top:2px;width:18px;height:18px;padding:0;border-radius:50%;border:1.5px solid var(--sub);background:transparent;color:var(--sub);font:italic 700 11px/1 Georgia,serif;cursor:pointer}
-body.merge #infoBtn{display:block}
-#infoBtn:hover,#infoBtn.on{border-color:var(--blue);color:var(--blue)}
+#infoBtn{display:none;position:absolute;right:0;top:3px;width:24px;height:24px;padding:0;border:0;background:transparent;color:var(--sub);cursor:pointer;line-height:0;display:none;align-items:center;justify-content:flex-end}
+#infoBtn svg{width:16px;height:16px;display:block}
+body.merge #infoBtn{display:flex}
+#infoBtn:hover,#infoBtn.on{color:var(--ink)}
 #help{display:none;position:fixed;left:12px;right:12px;top:40px;max-height:calc(100% - 52px);z-index:10;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
 #help.on{display:block}
 #help h4{margin:0 0 6px;font-size:13px}
@@ -74,20 +75,20 @@ body.merge #infoBtn{display:block}
 #help code{background:var(--soft);border-radius:4px;padding:0 4px;font-family:ui-monospace,Menlo,monospace;font-size:11px}
 #help table{border-collapse:collapse;margin:6px 0;font-size:11px;width:100%}
 #help td,#help th{border:1px solid var(--line);padding:3px 6px;text-align:left}
-#help th{background:var(--blue-bg);color:var(--blue)}
+#help th{background:var(--blue-bg);color:var(--ink)}
 #help .tip{color:var(--sub);margin-top:6px}
 .tabs button.hide{display:none}
 .mOnly{display:none}
 body.merge .mOnly{display:block}
-body.merge .iOnly{display:none}
+body.merge .iOnly{display:none !important}
 .modes{display:flex;gap:8px}
-.modes label{flex:1;display:flex;gap:6px;align-items:flex-start;padding:8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--text)}
+.modes label{flex:1;display:flex;gap:6px;align-items:flex-start;padding:6px 8px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--text)}
 .modes label.on{border-color:var(--blue);background:var(--blue-bg)}
 .modes input{height:auto;margin:2px 0 0}
 .modes small{display:block;color:var(--sub)}
-#mSel{padding:8px 10px;border:1px solid var(--line);border-radius:8px;color:var(--sub)}
+#mSel{padding:6px 10px;border:1px solid var(--line);border-radius:8px;color:var(--sub)}
 #mSel b{color:var(--text)}
-.chip{display:inline-block;padding:0 6px;margin:3px 4px 0 0;border-radius:4px;background:var(--blue-bg);color:var(--blue)}
+.chip{display:inline-block;padding:0 6px;margin:3px 4px 0 0;border-radius:4px;background:var(--blue-bg);color:var(--ink)}
 .chip.miss{background:transparent;border:1px dashed var(--line);color:var(--sub)}
 /* 已載入資料：來源區縮成一小條，仍可點擊／拖曳／貼上替換 */
 body.loaded .box:not(.ccard){height:36px;flex-direction:row;gap:8px}
@@ -97,27 +98,38 @@ body.loaded .box:not(.ccard) b{font-size:12px}
 .ccard .ctitle{color:var(--text-primary);font-size:13px;font-weight:600}
 .ccard .csub{color:var(--sub)}
 .csel{background:var(--soft);border-radius:6px;padding:6px 8px;color:var(--sub)}
+.hint{font-size:11px}
 .csel b{color:var(--text);font-weight:600}
 .ccard .btn{width:100%;height:30px;margin-top:2px}
 body.loaded .ccard{padding:8px 10px;gap:4px}
 body.loaded .ccard .csub{display:none}
+body.loaded .ccard .ctitle{display:none}
 body.loaded #p-link .note{display:none}
-.pv{max-height:220px;overflow:auto}
-body.merge .pv{max-height:130px}
+.pv{overflow-x:auto}
 /* 設計延伸步驟標題 */
-.step{display:none;align-items:center;gap:6px;margin:12px 0 6px;color:var(--sub);font-size:11px;font-weight:600}
-.step i{font-style:normal;width:16px;height:16px;border-radius:50%;background:var(--blue-bg);color:var(--blue);display:inline-flex;align-items:center;justify-content:center;font-size:10px}
+.step{display:none;align-items:center;gap:6px;margin:8px 0 4px;color:var(--sub);font-size:11px;font-weight:600}
+.step i{font-style:normal;width:16px;height:16px;border-radius:50%;background:var(--blue-bg);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-size:10px}
 body.merge .step{display:flex}
 #mOpts{gap:8px}
 #mOpts label{min-width:0}
 #mOpts input{width:100%}
+/* 插入表格：字體與欄寬收成一行摘要 */
+.adv{border:1px solid var(--line);border-radius:8px;padding:0 10px}
+.adv summary{display:flex;align-items:center;gap:8px;height:32px;cursor:pointer;list-style:none;color:var(--sub)}
+.adv summary::-webkit-details-marker{display:none}
+.adv summary::after{content:'▸';margin-left:auto}
+.adv[open] summary::after{content:'▾'}
+.adv summary b{color:var(--text);font-weight:600}
+.adv .row{padding:2px 0 10px}
+.nextlink{display:none;margin-top:6px;color:var(--ink);cursor:pointer;font-weight:600}
+.nextlink.on{display:inline-block}
 /* ---- W's Toolbox 共用基準（三個小工具一致）：內文 12px；主要／次要按鈕高 32px、圓角 6px；輸入框高 28px；狀態訊息 12px ---- */
 #go{height:32px}
 #msg{font-size:12px}
 kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px}
 </style></head><body>
 <div class="main">
-  <div class="appbar"><a id="appInsert" class="on"></a><a id="appMerge"></a><button id="infoBtn" type="button" aria-label="說明" title="說明">i</button></div>
+  <div class="appbar"><a id="appInsert" class="on"></a><a id="appMerge"></a><button id="infoBtn" type="button" aria-label="說明" title="說明"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.1" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="7.5" r="1.45" fill="currentColor"/><path d="M9.5 10.3H13.3V16.1H14.7V17.9H9.3V16.1H10.9V11.9H9.5Z" fill="currentColor"/></svg></button></div>
   <div id="help"></div>
   <div class="step"><i>1</i><span id="s1"></span></div>
   <div class="tabs" role="tablist">
@@ -180,12 +192,16 @@ kbd{font:inherit;border:1px solid var(--line);border-radius:4px;padding:0 4px}
       </div>
     </div>
   </div>
-  <div class="row iOnly">
-    <label><span id="tFont"></span><input id="font" type="number" min="8" max="72" value="14"></label>
-    <label><span id="tMax"></span><input id="max" type="number" min="60" max="2000" value="480"></label>
-  </div>
+  <details class="iOnly adv" id="adv">
+    <summary><b id="tAdv"></b><span id="advSum"></span></summary>
+    <div class="row">
+      <label><span id="tFont"></span><input id="font" type="number" min="8" max="72" value="14"></label>
+      <label><span id="tMax"></span><input id="max" type="number" min="60" max="2000" value="480"></label>
+    </div>
+  </details>
   <button class="btn" id="go" disabled></button>
   <div id="msg"></div>
+  <a id="nextLink" class="nextlink" role="button" tabindex="0"></a>
 </div>
 
 <script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -426,7 +442,7 @@ var T = zh ? {
   drop:'拖曳或點擊選擇檔案', fmt:'Excel · CSV · Markdown · Notion（.zip）',
   url:'Google Sheets 連結', fetch:'讀取', urlNote:'需開啟「知道連結的任何人可檢視」',
   pasteMain:'點這裡，按 '+KEY+' 貼上', pasteSub:'從 Google Sheets、Notion、Excel 或網頁複製', pasteReady:'已就緒，請按 '+KEY,
-  font:'字體大小', max:'最大欄寬', go:'插入畫布',
+  font:'字體大小', max:'最大欄寬', adv:'表格樣式', go:'插入畫布', next:'用這個表格做設計延伸 →',
   rows:'列', cols:'欄', more:'… 還有 {n} 列',
   busy:'插入中…', loading:'讀取中…', ok:'已插入畫布', empty:'找不到表格資料', unsup:'不支援此檔案格式',
   badUrl:'不是 Google Sheets 連結', pasted:'貼上的表格',
@@ -437,7 +453,7 @@ var T = zh ? {
   drop:'Drop or click to choose a file', fmt:'Excel · CSV · Markdown · Notion (.zip)',
   url:'Google Sheets link', fetch:'Load', urlNote:'Sharing must be “Anyone with the link”',
   pasteMain:'Click here, then press '+KEY, pasteSub:'From Google Sheets, Notion, Excel or the web', pasteReady:'Ready — press '+KEY,
-  font:'Font size', max:'Max column width', go:'Insert into canvas',
+  font:'Font size', max:'Max column width', adv:'Table style', go:'Insert into canvas', next:'Use this table for Design extend →',
   rows:'rows', cols:'cols', more:'… {n} more rows',
   busy:'Inserting…', loading:'Loading…', ok:'Inserted', empty:'No table data found', unsup:'Unsupported file type',
   badUrl:'Not a Google Sheets link', pasted:'Pasted table',
@@ -449,27 +465,27 @@ var M = zh ? {
   s1:'載入資料（第一列＝欄位名稱）', s2:'選擇方式', s3:'在畫布選取版型', s4:'排列',
   canvasMain:'在畫布點選一個表格', canvasSub:'例如用「插入表格」產生的表格', selNow:'目前選取：', selNo:'尚未選取', selMany:'已選 {n} 個物件', notTable:'請選取表格（Frame）', read:'讀取這個表格', canvasName:'畫布表格',
   ext:'延伸', extD:'1 個版型 → 複製多份', rep:'取代', repD:'多個版型 → 依序填入',
-  go:'執行', busy:'處理中…', noData:'尚未載入資料', needRows:'需要標題列加至少一列資料',
+  go:'執行', goExt:function(n){return '延伸出 '+n+' 份'}, goRep:function(n){return '取代 '+n+' 個'}, undo:'（可用 '+(mac?'⌘Z':'Ctrl Z')+' 還原）', tplHint:'版型＝你設計好的 Frame 或元件', busy:'處理中…', noData:'尚未載入資料', needRows:'需要標題列加至少一列資料',
   over:function(n){return '共 '+n+' 筆，只用前 50 筆'},
   selNone:'尚未選取版型', selOne:'延伸只能選 1 個版型',
   tpl:function(n){return '<b>'+esc(n)+'</b>　'},
   noMatch:'沒有對應的文字圖層，按 i 看命名方式',
   targets:function(t,n){return '將填入 <b>'+Math.min(t,n)+'</b> 個（已選 '+t+' 個・資料 '+n+' 筆）'},
   extDone:function(r){return '已產生 '+r.count+' 份'+(r.skipped?'，略過 '+r.skipped+' 筆':'')},
-  repDone:function(r){return '已取代 '+r.count+' 個'+(r.extraRows>0?'，'+r.extraRows+' 筆資料未用':'')+(r.extraTargets>0?'，'+r.extraTargets+' 個版型未變動':'')}
+  repDone:function(r){return '已取代 '+r.count+' 個'+M.undo+(r.extraRows>0?'，'+r.extraRows+' 筆資料未用':'')+(r.extraTargets>0?'，'+r.extraTargets+' 個版型未變動':'')}
 } : {
   appI:'Insert table', appM:'Design extend', gapX:'Gap X', gapY:'Gap Y', per:'Per row', tabCanvas:'Canvas',
   s1:'Load data (row 1 = field names)', s2:'Choose mode', s3:'Select template on canvas', s4:'Layout',
   canvasMain:'Select a table on canvas', canvasSub:'e.g. one made by “Insert table”', selNow:'Selected: ', selNo:'Nothing selected', selMany:'{n} objects selected', notTable:'Select a table (Frame)', read:'Read this table', canvasName:'Canvas table',
   ext:'Extend', extD:'1 template → many copies', rep:'Replace', repD:'Many templates → fill in order',
-  go:'Run', busy:'Working…', noData:'No data loaded', needRows:'Need a header row plus data',
+  go:'Run', goExt:function(n){return 'Create '+n+' copies'}, goRep:function(n){return 'Replace '+n}, undo:' (undo with '+(mac?'⌘Z':'Ctrl Z')+')', tplHint:'Template = a Frame or component you designed', busy:'Working…', noData:'No data loaded', needRows:'Need a header row plus data',
   over:function(n){return n+' rows; using first 50'},
   selNone:'No template selected', selOne:'Extend: select 1 template',
   tpl:function(n){return '<b>'+esc(n)+'</b>  '},
   noMatch:'No matching text layers — tap i for naming',
   targets:function(t,n){return 'Will fill <b>'+Math.min(t,n)+'</b> ('+t+' selected · '+n+' rows)'},
   extDone:function(r){return 'Created '+r.count+(r.skipped?', skipped '+r.skipped:'')},
-  repDone:function(r){return 'Replaced '+r.count+(r.extraRows>0?', '+r.extraRows+' rows unused':'')+(r.extraTargets>0?', '+r.extraTargets+' unchanged':'')}
+  repDone:function(r){return 'Replaced '+r.count+M.undo+(r.extraRows>0?', '+r.extraRows+' rows unused':'')+(r.extraTargets>0?', '+r.extraTargets+' unchanged':'')}
 };
 var HELP = zh ? (
 '<h4>名稱對應</h4>'+
@@ -511,15 +527,17 @@ txt('appInsert',M.appI); txt('appMerge',M.appM); txt('tabCanvas',M.tabCanvas);
 txt('tCanvasMain',M.canvasMain); txt('tCanvasSub',M.canvasSub); txt('readBtn',M.read);
 txt('s1',M.s1); txt('s2',M.s2); txt('s3',M.s3); txt('s4',M.s4);
 txt('tGapX',M.gapX+' px'); txt('tGapY',M.gapY+' px'); txt('tPer',M.per); txt('tExt',M.ext); txt('tExtD',M.extD); txt('tRep',M.rep); txt('tRepD',M.repD);
-txt('tFont',T.font+' (px)'); txt('tMax',T.max+' (px)'); txt('go',T.go);
+txt('tAdv',T.adv); txt('nextLink',T.next); $('nextLink').onclick=function(){ setApp('merge',true); }; $('nextLink').onkeydown=function(e){ if(e.key==='Enter'||e.key===' ') $('nextLink').click(); }; txt('tFont',T.font+' (px)'); txt('tMax',T.max+' (px)'); txt('go',T.go);
 
 var PAD_X = 10;  // keep in sync with src/code.ts
 var tables = [], current = -1, tab = 'file';
 var app = 'insert', mSel = null;   // app: 'insert' | 'merge'
 
-function setMsg(t, err){ $('msg').textContent=t||''; $('msg').className=err?'err':''; }
+function setMsg(t, err){ $('msg').textContent=t||''; $('msg').className=err?'err':''; $('nextLink').classList.remove('on'); }
 function mnum(el, d, lo, hi){ var v=parseInt(el.value,10); if(isNaN(v)) v=d; return Math.min(hi,Math.max(lo,v)); }
 function num(el, d, lo, hi){ var v=parseInt(el.value,10); if(isNaN(v)) v=d; return Math.min(hi,Math.max(lo,v)); }
+function advSum(){ txt('advSum', num($('font'),14,8,72)+' px · '+num($('max'),480,60,2000)+' px'); }
+$('font').oninput=$('max').oninput=advSum; advSum();
 function save(){ parent.postMessage({pluginMessage:{type:'save-settings',settings:{fontSize:num($('font'),14,8,72),maxWidth:num($('max'),480,60,2000),tab:tab,app:app,gapX:mnum($('mGapX'),40,0,1000),gapY:mnum($('mGapY'),40,0,1000),perLine:mnum($('mPer'),10,1,50)}}},'*'); }
 $('font').onchange=$('max').onchange=save;
 $('mGapX').onchange=$('mGapY').onchange=$('mPer').onchange=function(){ $('mGapX').value=mnum($('mGapX'),40,0,1000); $('mGapY').value=mnum($('mGapY'),40,0,1000); $('mPer').value=mnum($('mPer'),10,1,50); save(); };
@@ -564,18 +582,19 @@ function select(i){
   var lim = applyLimits(t.rows);
   txt('rWarn', app==='merge' ? (t.rows.length<2 ? M.needRows : t.rows.length-1>50 ? M.over(t.rows.length-1) : '')
              : lim.truncated ? T.trunc(lim.origRows,lim.origCols,lim.rows.length,lim.rows[0].length) : '');
-  // preview: first 8 rows, up to 6 columns
+  // preview: 插入表格看 15 列、設計延伸看 8 列（含標題列），最多 6 欄
+  var PV = app==='merge' ? 8 : 15;
   var pv=$('preview'), tb=document.createElement('table'), maxC=Math.min(6,t.rows[0].length);
-  t.rows.slice(0,8).forEach(function(r){
+  t.rows.slice(0,PV).forEach(function(r){
     var tr=document.createElement('tr');
     for(var c=0;c<maxC;c++){ var td=document.createElement('td'); td.textContent=r[c].replace(/\n/g,' '); td.title=r[c]; tr.appendChild(td); }
     if (t.rows[0].length>maxC){ var td2=document.createElement('td'); td2.textContent='…'; tr.appendChild(td2); }
     tb.appendChild(tr);
   });
-  if (t.rows.length>8){
+  if (t.rows.length>PV){
     var tr=document.createElement('tr'), td=document.createElement('td');
     td.colSpan = maxC + (t.rows[0].length>maxC?1:0); td.className='more';
-    td.textContent=T.more.replace('{n}', t.rows.length-8); tr.appendChild(td); tb.appendChild(tr);
+    td.textContent=T.more.replace('{n}', t.rows.length-PV); tr.appendChild(td); tb.appendChild(tr);
   }
   pv.innerHTML=''; pv.appendChild(tb);
   syncMerge();
@@ -738,7 +757,7 @@ function updateGo(){
   $('mOptsWrap').style.display = m==='extend' ? 'block' : 'none';
   $('mExtL').className = m==='extend'?'on':''; $('mRepL').className = m==='replace'?'on':'';
   if(!d) html=esc(M.noData);
-  else if(!mSel || !mSel.count || !mSel.fields) html=esc(M.selNone);
+  else if(!mSel || !mSel.count || !mSel.fields) html=esc(M.selNone)+'<br><span class="hint">'+esc(M.tplHint)+'</span>';
   else if(m==='extend'){
     if(mSel.count!==1) html=esc(M.selOne);
     else {
@@ -750,9 +769,11 @@ function updateGo(){
     if(!mSel.targets) html+='<br>'+esc(M.noMatch); else ok=true;
   }
   $('mSel').innerHTML=html; $('go').disabled=!ok;
+  if(ok) goLabel(m==='extend' ? M.goExt(Math.min(d.rows.length,50)) : M.goRep(Math.min(mSel.targets,d.rows.length,50)));
 }
 function setApp(name, persist){
   app=name; lastSent=null;
+  parent.postMessage({pluginMessage:{type:'resize',height:name==='merge'?790:720}},'*');
   $('help').classList.remove('on'); $('infoBtn').classList.remove('on');
   document.body.classList.toggle('merge', name==='merge');
   $('appInsert').className = name==='insert'?'on':''; $('appMerge').className = name==='merge'?'on':'';
@@ -782,7 +803,7 @@ updateGo();
 onmessage=function(ev){
   var m=ev.data.pluginMessage; if(!m) return;
   if(m.type==='settings'){
-    $('font').value=m.settings.fontSize||14; $('max').value=m.settings.maxWidth||480;
+    $('font').value=m.settings.fontSize||14; $('max').value=m.settings.maxWidth||480; advSum();
     var legacy = m.settings.gap;                       // 舊版只有單一間距
     if(m.settings.gapX!=null) $('mGapX').value=m.settings.gapX; else if(legacy!=null) $('mGapX').value=legacy;
     if(m.settings.gapY!=null) $('mGapY').value=m.settings.gapY; else if(legacy!=null) $('mGapY').value=legacy; if(m.settings.perLine) $('mPer').value=m.settings.perLine;
@@ -796,7 +817,7 @@ onmessage=function(ev){
   }
   else if(m.type==='merge-done'){ setMsg(m.mode==='extend'?M.extDone(m.res):M.repDone(m.res)); updateGo(); }
   else if(m.type==='progress'){ setMsg((app==='merge'?M.busy:T.busy)+' '+Math.round(m.done/m.total*100)+'%'); }
-  else if(m.type==='done'){ setMsg(T.ok); updateGo(); }
+  else if(m.type==='done'){ setMsg(T.ok); updateGo(); if(app==='insert') $('nextLink').classList.add('on'); }
   else if(m.type==='error'){ setMsg(m.message,true); updateGo(); }
   else if(m.type==='fetched'){
     var p=pending[m.reqId]; if(!p) return; delete pending[m.reqId];
