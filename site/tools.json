@@ -257,12 +257,12 @@
         {
           "file": "device-step1-select.png",
           "title": "選取 Frame",
-          "caption": "在畫布選取要延伸的 Frame，外掛會顯示來源尺寸，並可設定外框顏色、方向與是否顯示機型名稱。"
+          "caption": "在畫布選取要延伸的 Frame，面板最上方會打勾並顯示已選的名稱。"
         },
         {
           "file": "device-step2-pick.png",
           "title": "挑選裝置",
-          "caption": "從手機、平板、筆電、桌機的清單勾選要產生的尺寸，也能自訂名稱與寬高。"
+          "caption": "已選的裝置顯示在最上方，可用「常用全裝置」「Apple 常用」一鍵套用；要挑別的，展開「全部裝置」勾選，外觀為選填。"
         },
         {
           "file": "device-step3-result.png",
