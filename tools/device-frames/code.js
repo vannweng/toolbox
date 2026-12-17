@@ -64,6 +64,12 @@ const DEFAULT_SETTINGS = {
   selected: ['iphone-17', 'iphone-18promax', 'galaxy-s26', 'pixel-10', 'ipad-air-11', 'mba-13', 'mon-1920'],
 };
 
+// 預設的兩組常用組合（第一次開啟時放進去，之後可以自己刪除，刪掉不會再出現）
+const DEFAULT_PRESETS = [
+  { name: '常用全裝置', ids: ['iphone-17', 'galaxy-s26', 'ipad-air-11', 'win-1536', 'mon-1920'] },
+  { name: 'Apple 常用', ids: ['iphone-17', 'ipad-air-11', 'mba-13'] },
+];
+
 const PALETTE = {
   dark: { frame: '#2C2C2E', base: '#3A3A3C', accent: '#1C1C1E', board: '#F2F3F5' },
   light: { frame: '#D7D9DE', base: '#C9CCD2', accent: '#A9ACB3', board: '#F2F3F5' },
@@ -478,6 +484,14 @@ async function sync() {
 // ---------- 啟動 ----------
 async function loadSaved() {
   const settings = Object.assign({}, DEFAULT_SETTINGS, (await figma.clientStorage.getAsync('settings')) || {});
+  if (!settings.presetsSeeded) {
+    const mine = settings.presets || [];
+    const have = mine.map((p) => p.name);
+    settings.presets = DEFAULT_PRESETS.filter((p) => have.indexOf(p.name) < 0)
+      .map((p) => ({ name: p.name, ids: p.ids.slice() })).concat(mine);
+    settings.presetsSeeded = true;
+    await figma.clientStorage.setAsync('settings', settings);
+  }
   const customDevices = (await figma.clientStorage.getAsync('customDevices')) || [];
   return { settings, customDevices };
 }

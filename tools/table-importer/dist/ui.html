@@ -59,10 +59,10 @@ input:focus,select:focus{outline:none;border-color:var(--blue)}
 #msg{margin-top:8px;color:var(--sub);min-height:18px;white-space:pre-line}
 #msg.err{color:#F24822}
 /* app mode (插入表格 / 資料合併) */
-.appbar{display:flex;gap:14px;border-bottom:1px solid var(--line);margin-bottom:10px}
-.appbar a{padding:2px 0 7px;cursor:pointer;color:var(--sub);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.appbar{display:flex;position:relative;border-bottom:1px solid var(--line);margin-bottom:10px}
+.appbar a{flex:1;text-align:center;padding:2px 0 7px;cursor:pointer;color:var(--sub);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
 .appbar a.on{color:var(--text);font-weight:600;border-color:var(--blue)}
-#infoBtn{display:none;margin-left:-8px;align-self:flex-start;margin-top:2px;width:18px;height:18px;padding:0;border-radius:50%;border:1.5px solid var(--sub);background:transparent;color:var(--sub);font:italic 700 11px/1 Georgia,serif;cursor:pointer}
+#infoBtn{display:none;position:absolute;right:0;top:2px;width:18px;height:18px;padding:0;border-radius:50%;border:1.5px solid var(--sub);background:transparent;color:var(--sub);font:italic 700 11px/1 Georgia,serif;cursor:pointer}
 body.merge #infoBtn{display:block}
 #infoBtn:hover,#infoBtn.on{border-color:var(--blue);color:var(--blue)}
 #help{display:none;position:fixed;left:12px;right:12px;top:40px;max-height:calc(100% - 52px);z-index:10;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px 14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}

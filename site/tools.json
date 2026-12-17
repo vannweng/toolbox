@@ -29,7 +29,7 @@
       "id": "table-importer",
       "name": "表格與設計延伸",
       "category": "Figma Plugin",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "updated": "2026-12-17",
       "summary": "把 Excel、CSV、Google Sheets、Notion 的資料變成 Figma 表格，再一鍵填進版型，延伸出多份設計。",
       "description": "從 Excel、CSV、Markdown、Google Sheets 連結、Notion 匯出檔，或直接貼上儲存格，產生可自動調整大小的 Grid 表格（Auto layout）；再用「設計延伸」把每一列資料填進 Component 版型，一次複製出多份設計。",
@@ -91,6 +91,11 @@
         }
       ],
       "changelog": [
+        {
+          "version": "1.1.1",
+          "date": "2026-12-17",
+          "note": "上方「插入表格」「設計延伸」兩個分頁改為平分寬度。"
+        },
         {
           "version": "1.1.0",
           "date": "2026-12-17",
@@ -206,10 +211,10 @@
       "id": "device-frames",
       "name": "裝置與尺寸",
       "category": "Figma Plugin",
-      "version": "0.2.0",
+      "version": "0.3.0",
       "updated": "2026-12-17",
       "summary": "選取 Frame，一鍵產生各種裝置尺寸的畫面，可選擇是否加上裝置外框。",
-      "description": "選取一個或多個 Frame，依你設好的 constraints（縮放規則）與 Auto Layout（自動排版）重新排版成各種手機、平板、筆電、桌機尺寸，並可加上簡化的向量裝置外框做示意圖。原稿修改後可一鍵同步更新。",
+      "description": "選取一個或多個 Frame，依你設好的縮放規則與自動排版，重新排成各種手機、平板、筆電、桌機尺寸，並可加上簡化的向量裝置外框做示意圖。原稿修改後可一鍵同步更新。",
       "features": [
         {
           "title": "多裝置一次產生",
@@ -225,7 +230,7 @@
         },
         {
           "title": "常用組合",
-          "text": "把目前勾選的裝置存成組合，例如「手機三台」，下次一鍵套用。"
+          "text": "內建「常用全裝置」與「Apple 常用」兩組，也能把目前勾選的裝置存成自己的組合，每組都可以刪除。"
         }
       ],
       "steps": [
@@ -235,7 +240,7 @@
         },
         {
           "title": "選裝置與外觀",
-          "text": "Plugins → Development → <b>裝置尺寸產生器</b>，勾選裝置，設定外框、深淺色與方向。"
+          "text": "Plugins → Development → <b>裝置尺寸產生器</b>，從常用組合或全部裝置勾選，外觀（外框、深淺色、方向）為選填。"
         },
         {
           "title": "產生並同步",
@@ -262,10 +267,15 @@
         {
           "file": "device-step3-result.png",
           "title": "產生預覽",
-          "caption": "按「產生」，各尺寸的畫面會依 constraints 與 Auto Layout 重新排版並加上裝置外框；原稿修改後按「重新同步」即可更新。"
+          "caption": "按「產生」，各尺寸的畫面會依縮放規則與自動排版重新排版並加上裝置外框；原稿修改後按「重新同步」即可更新。"
         }
       ],
       "changelog": [
+        {
+          "version": "0.3.0",
+          "date": "2026-12-17",
+          "note": "面板改成三個步驟；內建「常用全裝置」「Apple 常用」兩組常用組合，可刪除；全部裝置預設收合；移除看不懂的說明文字。"
+        },
         {
           "version": "0.2.0",
           "date": "2026-12-17",

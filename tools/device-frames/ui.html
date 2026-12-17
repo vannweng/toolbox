@@ -65,6 +65,17 @@
   .btn.sec { background: var(--bg2); color: var(--text); font-weight: 500; }
   .btn:disabled { opacity: .4; cursor: default; }
   .hidden { display: none !important; }
+  /* 步驟：圓形數字＋標題 */
+  .num { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); color: var(--onbrand); font-size: 11px; font-weight: 700; margin-right: 6px; vertical-align: 1px; }
+  .stepcard { display: flex; align-items: center; gap: 8px; }
+  .stepcard .num { width: 22px; height: 22px; margin: 0; font-size: 12px; }
+  .stepcard .grow { flex: 1; min-width: 0; }
+  .stepcard .ttl { font-weight: 600; color: var(--text); }
+  .stepcard .sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ico { flex: none; width: 20px; height: 20px; border-radius: 50%; background: #16a34a; color: #fff; text-align: center; line-height: 20px; font-size: 12px; font-weight: 700; }
+  .ico.warn { background: #d97706; }
+  h3 .opt { font-weight: 400; margin-left: 2px; }
+  .lbl { font-size: 11px; color: var(--muted); margin: 10px 0 5px; }
   /* ---- W's Toolbox 共用基準（三個小工具一致）：內文 12px；主要／次要按鈕高 32px、圓角 6px；輸入框高 28px；狀態訊息 12px ---- */
   footer .btn, .custom-form .btn { height: 32px; padding: 0 12px; border-radius: 6px; font-size: 12px; }
   input:not([type=checkbox]), select { height: 28px; border-radius: 6px; }
@@ -95,22 +106,28 @@
   .look[open] summary::after { content: '▾'; }
   .look-sum { color: var(--muted); font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .look .opts { padding: 0 10px 10px; }
+  .look.all { margin-top: 10px; }
+  .look.all .opts { padding-top: 2px; }
   .status { font-size: 11px; color: var(--muted); min-height: 16px; }
   .status.err { color: var(--danger); }
 </style>
 </head>
 <body>
 <header>
-  <div class="sel" id="sel">讀取中…</div>
+  <div class="stepcard">
+    <span class="num">1</span>
+    <div class="grow"><div class="ttl">選取 Frame</div><div class="sub" id="sel">讀取中…</div></div>
+    <span class="ico warn" id="selIcon">!</span>
+  </div>
 </header>
 
 <main>
-  <div class="hint">複製原 Frame 並改成裝置尺寸，依 constraints／Auto Layout 重新排版，產出可繼續編輯。</div>
 
-  <h3>已選裝置</h3>
+  <h3><span class="num">2</span>選擇裝置</h3>
+  <div class="lbl">已選裝置</div>
   <div class="picked" id="picked"></div>
 
-  <h3>常用組合</h3>
+  <div class="lbl">常用組合</div>
   <div class="presets" id="presets"></div>
   <div class="preset-form hidden" id="presetForm">
     <input id="presetName" placeholder="組合名稱，例如：手機三台" maxlength="20" />
@@ -118,6 +135,12 @@
     <button class="btn sec" id="presetCancel">取消</button>
   </div>
 
+  <details class="look all" id="allDev">
+    <summary><span>全部裝置</span><span class="look-sum" id="allSum"></span></summary>
+    <div class="opts"><div id="groups"></div></div>
+  </details>
+
+  <h3><span class="num">3</span>外觀<span class="opt">（選填）</span></h3>
   <details class="look" id="look">
   <summary><span>外觀</span><span class="look-sum" id="lookSum"></span></summary>
   <div class="opts">
@@ -132,9 +155,6 @@
     <label class="chk"><input type="checkbox" id="label" /> 顯示機型名稱與尺寸</label>
   </div>
   </details>
-
-  <h3>全部裝置</h3>
-  <div id="groups"></div>
 </main>
 
 <footer>
@@ -328,6 +348,8 @@
     renderPicked();
     renderPresets();
     renderLookSum();
+    const n = state.settings.selected.length;
+    $('allSum').textContent = n ? '已選 ' + n + ' 台' : '點開選擇';
     renderFooter();
   }
 
@@ -357,15 +379,16 @@
     } else if (msg.type === 'selection') {
       hasSource = msg.sources.length > 0;
       const el = $('sel');
+      const ok = !!(msg.board || hasSource);
       if (msg.board) {
-        el.innerHTML = '已選取預覽：<b></b>';
-        el.querySelector('b').textContent = msg.board;
+        el.textContent = '已選取預覽：' + msg.board + '（可重新同步）';
       } else if (hasSource) {
-        el.innerHTML = '來源：<b></b>';
-        el.querySelector('b').textContent = msg.sources.join('、');
+        el.textContent = '已選 ' + msg.sources.length + ' 個：' + msg.sources.join('、');
       } else {
         el.textContent = '請在畫布上選取一個 Frame（可多選）';
       }
+      $('selIcon').textContent = ok ? '✓' : '!';
+      $('selIcon').className = 'ico' + (ok ? '' : ' warn');
       $('sync').disabled = !msg.board;
       if (state) renderFooter();
     } else if (msg.type === 'progress') {
